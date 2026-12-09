@@ -59,7 +59,7 @@ Markdown 里的 ```` ```js ```` 会生成 `language-js` 类名，主题据此显
 
 想要更完整的角色，可以做一个**形象包**：一个文件夹里放几张姿势图、几张表情贴纸和一个 `pack.json`，宠物就会按状态换姿势，被拎起、摔下、被戳、被点赞时在气泡里配上对应的表情和台词。形象包放在 `pets/<名字>/` 或 `wp-content/uploads/meowdown-pets/<名字>/`，在「网页宠物 → 形象包」里选择。格式见 [pets/README.md](pets/README.md)。
 
-形象包通常用的是别人的角色形象，所以仓库里不附带任何形象包，`pets/` 下除了说明文件都不会提交。
+主题自带一个形象包 `pets/batiao/`（呆猫八条），默认启用。
 
 ## 目录结构
 
@@ -71,7 +71,7 @@ page-templates/        归档、友链
 assets/css/main.css    全部样式（CSS 变量控制明暗主题）
 assets/js/main.js      交互：明暗切换、导航、代码块、目录、点赞、图片查看
 assets/js/pet.js       网页宠物
-pets/                  宠物形象包（不进仓库，格式见 pets/README.md）
+pets/                  宠物形象包（自带呆猫八条，格式见 pets/README.md）
 assets/js/vendor/      Mermaid（MIT）
 docs/                  设计预览等资料
 ```
@@ -81,4 +81,5 @@ docs/                  设计预览等资料
 主题代码以 [GPL-2.0-or-later](LICENSE) 发布。第三方组件：
 
 - `assets/js/vendor/mermaid.min.js`：Mermaid，MIT 协议，见同目录 `MERMAID-LICENSE.txt`
+- `pets/batiao/`：「呆猫八条」形象来自 Bilibili 装扮「呆猫八条」的个性主题与表情包，版权归原作者所有，不适用本主题的 GPL 协议，仅供个人非商用博客使用
 - `docs/previews/cute-redesign/fonts/zcool-kuaile`：站酷快乐体，SIL OFL 1.1 协议（仅设计预览使用，主题本身不加载）

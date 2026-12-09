@@ -1,0 +1,181 @@
+{
+  "name": "呆猫八条",
+  "credit": "形象来自 Bilibili 装扮「呆猫八条」，仅限个人非商用",
+  "facing": "right",
+  "poses": {
+    "idle": [
+      "poses/idle.png",
+      "poses/idle.png",
+      "poses/curious.png"
+    ],
+    "walk": "poses/walk.png",
+    "sleep": "poses/sleep.png",
+    "drag": "poses/walk.png",
+    "lie": "poses/lie.png",
+    "squint": "poses/squint.png",
+    "wave": "poses/wave.png",
+    "heart": "poses/heart.png",
+    "back": "poses/back.png"
+  },
+  "faces": {
+    "timid": "faces/timid.png",
+    "defiant": "faces/defiant.png",
+    "smirk": "faces/smirk.png",
+    "guilty": "faces/guilty.png",
+    "knife": "faces/knife.png",
+    "touched": "faces/touched.png",
+    "bonked": "faces/bonked.png",
+    "peek": "faces/peek.png",
+    "cute": "faces/cute.png",
+    "speechless": "faces/speechless.png",
+    "dizzy": "faces/dizzy.png",
+    "sweat": "faces/sweat.png",
+    "angry": "faces/angry.png",
+    "what": "faces/what.png",
+    "dark": "faces/dark.png"
+  },
+  "events": {
+    "click": [
+      {
+        "face": "cute",
+        "say": "摸摸头 ♥",
+        "pose": "squint"
+      },
+      {
+        "face": "smirk",
+        "say": "嘿嘿嘿",
+        "pose": null
+      },
+      {
+        "face": "what",
+        "say": "喵？",
+        "pose": "curious"
+      },
+      {
+        "face": "touched",
+        "say": "呜呜，好感动",
+        "pose": "squint"
+      },
+      {
+        "face": "peek",
+        "say": "在看什么呢",
+        "pose": "curious"
+      },
+      {
+        "face": "guilty",
+        "say": "我什么都没干",
+        "pose": null
+      },
+      {
+        "face": "defiant",
+        "say": "哼",
+        "pose": null
+      },
+      {
+        "face": null,
+        "say": "喵～",
+        "pose": "wave"
+      }
+    ],
+    "drag": [
+      {
+        "face": "sweat",
+        "say": "放我下来喵！"
+      },
+      {
+        "face": "timid",
+        "say": "不敢吱声……"
+      },
+      {
+        "face": "bonked",
+        "say": "轻、轻点"
+      }
+    ],
+    "fall": [
+      {
+        "face": "dizzy",
+        "say": "喵呜！好痛"
+      },
+      {
+        "face": "bonked",
+        "say": "摔晕了……"
+      }
+    ],
+    "land": [
+      {
+        "face": "defiant",
+        "say": "稳稳落地"
+      },
+      {
+        "face": null,
+        "say": "喵！"
+      }
+    ],
+    "wake": [
+      {
+        "face": "speechless",
+        "say": "唔……谁吵我"
+      },
+      {
+        "face": "what",
+        "say": "天亮了？"
+      }
+    ],
+    "angry": [
+      {
+        "face": "angry",
+        "say": "别戳啦！",
+        "pose": "back"
+      },
+      {
+        "face": "knife",
+        "say": "再戳就要刀喵了",
+        "pose": "back"
+      },
+      {
+        "face": "dark",
+        "say": "……",
+        "pose": "back"
+      }
+    ],
+    "catch": [
+      {
+        "face": "smirk",
+        "say": "抓到了！"
+      }
+    ],
+    "like": [
+      {
+        "face": null,
+        "say": "谢谢你的喜欢！",
+        "pose": "heart"
+      },
+      {
+        "face": "touched",
+        "say": "被点赞了，好感动",
+        "pose": "heart"
+      }
+    ],
+    "greet": [
+      {
+        "face": null,
+        "say": "我回来啦～",
+        "pose": "wave"
+      }
+    ]
+  },
+  "idlePoses": {
+    "lie": [
+      5000,
+      10000
+    ],
+    "back": [
+      3000,
+      5000
+    ],
+    "wave": [
+      1600,
+      2400
+    ]
+  }
+}
