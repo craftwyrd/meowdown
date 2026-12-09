@@ -49,7 +49,7 @@ function meowdown_restore_inline_code( $content ) {
 add_filter( 'the_content', 'meowdown_restore_inline_code', 100 );
 
 /**
- * 标题锚点：给 h2/h3 补 id，并在前面加一个 # 链接
+ * 标题锚点：给 h1~h3 补 id，并在前面加一个 # 链接
  */
 function meowdown_heading_anchors( $content ) {
 	if ( ! is_singular() || ! in_the_loop() ) {
@@ -58,7 +58,7 @@ function meowdown_heading_anchors( $content ) {
 	$used  = array();
 	$index = 0;
 	return preg_replace_callback(
-		'/<h([23])(\s[^>]*)?>(.*?)<\/h\1>/is',
+		'/<h([1-3])(\s[^>]*)?>(.*?)<\/h\1>/is',
 		function ( $m ) use ( &$used, &$index ) {
 			$level = $m[1];
 			$attrs = $m[2] ?? '';

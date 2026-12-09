@@ -212,7 +212,8 @@
 
       // 已被插件高亮过（含子元素）就保留原样，只加外框
       if (code.children.length === 0) {
-        const lines = toLines(tokenize(raw, lang))
+        // 没标语言的代码块只分行，不猜语法，避免把普通文本误高亮
+        const lines = lang && !/^(text|txt|plain|plaintext|log|output)$/.test(lang) ? toLines(tokenize(raw, lang)) : toLines([['', raw]])
         code.innerHTML = lines.map((html, i) => `<span class="ln${marked.has(i + 1) ? ' hl' : ''}" data-n="${i + 1}">${html || ' '}</span>`).join('')
       }
 
@@ -220,7 +221,7 @@
       box.className = 'codebox' + (lineCount > 3 && code.querySelector('.ln') ? ' numbered' : '')
       const bar = document.createElement('div')
       bar.className = 'bar'
-      bar.innerHTML = `<span class="lang">${escapeHtml(lang || 'code')}</span>${title ? `<span class="title">${escapeHtml(title)}</span>` : ''}<button type="button">复制</button>`
+      bar.innerHTML = `<span class="lang">${escapeHtml(lang || 'text')}</span>${title ? `<span class="title">${escapeHtml(title)}</span>` : ''}<button type="button">复制</button>`
       pre.replaceWith(box)
       box.append(bar, pre)
 
@@ -270,12 +271,15 @@
   /* ───────── 文章目录 + 阅读进度 ───────── */
   const toc = $('[data-toc]')
   if (toc && prose) {
-    const heads = $$('h2[id], h3[id]', prose)
+    // 以文章里出现的最高一级标题为第一层，下一级为第二层
+    const all = $$('h1[id], h2[id], h3[id]', prose)
+    const top = Math.min(...all.map((h) => Number(h.tagName[1])))
+    const heads = all.filter((h) => Number(h.tagName[1]) <= top + 1)
     if (heads.length >= 2) {
       const list = $('ol', toc)
       heads.forEach((h) => {
         const li = document.createElement('li')
-        if (h.tagName === 'H3') li.className = 'sub'
+        if (Number(h.tagName[1]) > top) li.className = 'sub'
         const a = document.createElement('a')
         a.href = `#${h.id}`
         a.textContent = h.textContent.replace(/^#/, '').trim()

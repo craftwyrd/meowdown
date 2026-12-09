@@ -33,9 +33,10 @@ $cat = meowdown_primary_category();
 	<div class="layout layout-article">
 		<section class="content">
 			<article <?php post_class( 'card article' ); ?>>
-				<div class="article-cover">
-					<img src="<?php echo esc_url( has_post_thumbnail() ? get_the_post_thumbnail_url( null, 'meowdown-banner' ) : meowdown_generated_cover( get_post(), true ), array( 'http', 'https', 'data' ) ); ?>" alt="">
-				</div>
+				<?php $meowdown_banner = meowdown_banner_url(); ?>
+				<?php if ( $meowdown_banner ) : ?>
+					<div class="article-cover"><img src="<?php echo esc_url( $meowdown_banner ); ?>" alt=""></div>
+				<?php endif; ?>
 				<div class="prose" data-prose>
 					<?php
 					the_content();

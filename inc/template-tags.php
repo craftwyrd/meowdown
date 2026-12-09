@@ -70,28 +70,89 @@ function meowdown_cover_url( $post = null, $size = 'meowdown-card' ) {
 }
 
 /**
- * 生成 SVG 封面（data URI），颜色由文章 ID 决定，图案中间显示分类首字
+ * 按显示宽度折行（中文按 1 个字宽、英文数字按约半个字宽估算），最多 $max_lines 行
+ */
+function meowdown_wrap_title( $text, $max_em, $max_lines ) {
+	preg_match_all( '/[A-Za-z0-9._\-+#]+|\s+|./u', $text, $m );
+	$lines = array( '' );
+	$width = 0;
+	foreach ( $m[0] as $tok ) {
+		$w = preg_match( '/^\s+$/u', $tok ) ? 0.3 : ( preg_match( '/^[\x20-\x7e]+$/', $tok ) ? strlen( $tok ) * 0.56 : mb_strlen( $tok ) );
+		if ( $width + $w > $max_em && '' !== trim( $lines[ count( $lines ) - 1 ] ) ) {
+			if ( count( $lines ) === $max_lines ) {
+				$last = rtrim( $lines[ $max_lines - 1 ] );
+				$lines[ $max_lines - 1 ] = mb_substr( $last, 0, max( 1, mb_strlen( $last ) - 1 ) ) . '…';
+				return $lines;
+			}
+			$lines[] = '';
+			$width   = 0;
+			if ( preg_match( '/^\s+$/u', $tok ) ) {
+				continue;
+			}
+		}
+		$lines[ count( $lines ) - 1 ] .= $tok;
+		$width += $w;
+	}
+	return array_map( 'trim', $lines );
+}
+
+/**
+ * 生成 SVG 封面（data URI）：渐变底色 + 文章标题 + 标签，颜色由文章 ID 决定
  */
 function meowdown_generated_cover( $post, $wide = false ) {
 	$post  = get_post( $post );
 	$seed  = abs( crc32( 'meowdown' . $post->ID ) );
-	$pairs = array( array( 160, 200 ), array( 330, 290 ), array( 265, 220 ), array( 205, 245 ), array( 38, 350 ), array( 180, 260 ), array( 300, 340 ) );
+	$pairs = array( array( 330, 280 ), array( 265, 220 ), array( 200, 250 ), array( 160, 205 ), array( 345, 20 ), array( 290, 330 ), array( 220, 280 ) );
 	list( $a, $b ) = $pairs[ $seed % count( $pairs ) ];
-	$cat   = meowdown_primary_category( $post );
-	$glyph = $cat ? mb_substr( $cat->name, 0, 1 ) : mb_substr( get_the_title( $post ), 0, 1 );
-	$glyph = htmlspecialchars( $glyph ? $glyph : '#', ENT_QUOTES | ENT_XML1, 'UTF-8' );
 	list( $w, $h ) = $wide ? array( 1600, 686 ) : array( 800, 500 );
+	$esc = function ( $t ) {
+		return htmlspecialchars( $t, ENT_QUOTES | ENT_XML1, 'UTF-8' );
+	};
 
-	$svg = "<svg xmlns='http://www.w3.org/2000/svg' width='{$w}' height='{$h}' viewBox='0 0 800 500' preserveAspectRatio='xMidYMid slice'>"
-		. "<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='hsl({$a},70%,72%)'/><stop offset='1' stop-color='hsl({$b},60%,58%)'/></linearGradient>"
-		. "<pattern id='d' width='26' height='26' patternUnits='userSpaceOnUse'><circle cx='2' cy='2' r='1.6' fill='white' fill-opacity='.28'/></pattern></defs>"
+	$title = wp_strip_all_tags( html_entity_decode( get_the_title( $post ), ENT_QUOTES, 'UTF-8' ) );
+	$lines = meowdown_wrap_title( $title, 13.2, 3 );
+	$size  = count( $lines ) >= 3 ? 46 : 52;
+	$lh    = $size * 1.32;
+	$y0    = 250 - ( count( $lines ) - 1 ) * $lh / 2 + $size * 0.35;
+	$text  = '';
+	foreach ( $lines as $i => $line ) {
+		$text .= "<tspan x='64' y='" . round( $y0 + $i * $lh ) . "'>" . $esc( $line ) . '</tspan>';
+	}
+
+	$tags = get_the_tags( $post->ID );
+	$tagline = $tags ? implode( '   ', array_map( function ( $t ) {
+		return '#' . $t->name;
+	}, array_slice( $tags, 0, 3 ) ) ) : '';
+
+	$font = "PingFang SC,Microsoft YaHei,Noto Sans SC,Source Han Sans SC,sans-serif";
+	$svg  = "<svg xmlns='http://www.w3.org/2000/svg' width='{$w}' height='{$h}' viewBox='0 0 800 500' preserveAspectRatio='xMidYMid slice'>"
+		. "<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='hsl({$a},62%,66%)'/><stop offset='1' stop-color='hsl({$b},55%,52%)'/></linearGradient>"
+		. "<pattern id='d' width='24' height='24' patternUnits='userSpaceOnUse'><circle cx='2' cy='2' r='1.4' fill='white' fill-opacity='.22'/></pattern></defs>"
 		. "<rect width='800' height='500' fill='url(#g)'/><rect width='800' height='500' fill='url(#d)'/>"
-		. "<circle cx='660' cy='90' r='190' fill='white' fill-opacity='.12'/><circle cx='120' cy='470' r='150' fill='white' fill-opacity='.1'/>"
-		. "<rect x='250' y='120' width='300' height='220' rx='22' fill='white' fill-opacity='.9'/><rect x='250' y='120' width='300' height='38' rx='22' fill='white'/>"
-		. "<circle cx='280' cy='139' r='6' fill='hsl({$a},70%,70%)'/><circle cx='300' cy='139' r='6' fill='hsl({$b},50%,72%)'/><circle cx='320' cy='139' r='6' fill='#e5dde3'/>"
-		. "<text x='400' y='272' text-anchor='middle' font-family='Consolas,monospace,sans-serif' font-size='64' font-weight='700' fill='hsl({$b},45%,42%)'>{$glyph}</text></svg>";
+		. "<circle cx='700' cy='60' r='210' fill='white' fill-opacity='.10'/><circle cx='40' cy='520' r='170' fill='white' fill-opacity='.08'/>"
+		. "<text font-family='{$font}' font-size='{$size}' font-weight='700' fill='white'>{$text}</text>"
+		. ( $tagline ? "<text x='64' y='446' font-family='Consolas,Menlo,monospace,{$font}' font-size='22' fill='white' fill-opacity='.8'>" . $esc( $tagline ) . '</text>' : '' )
+		. "<path transform='translate(700 412) scale(2.1)' fill='white' fill-opacity='.85' d='M12 21s-7.5-4.6-9.6-9.2C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.6 1.2 5.4 3.2 1.8-2 3.3-3.2 5.4-3.2 3.6 0 5.7 3.8 4.2 7.3C19.5 16.4 12 21 12 21z'/>"
+		. '</svg>';
 
 	return 'data:image/svg+xml,' . rawurlencode( $svg );
+}
+
+/**
+ * 文章页顶部的封面：只用特色图片，不显示自动生成的封面；
+ * 特色图片已经出现在正文里时不重复显示
+ */
+function meowdown_banner_url( $post = null ) {
+	$post = get_post( $post );
+	if ( ! has_post_thumbnail( $post ) ) {
+		return '';
+	}
+	$file = get_attached_file( get_post_thumbnail_id( $post ) );
+	$name = $file ? pathinfo( $file, PATHINFO_FILENAME ) : '';
+	if ( $name && false !== strpos( $post->post_content, $name ) ) {
+		return '';
+	}
+	return get_the_post_thumbnail_url( $post, 'large' );
 }
 
 /**

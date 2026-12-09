@@ -17,7 +17,7 @@ get_header();
 			<div class="section-head">
 				<h2 class="section-title">最新文章</h2>
 				<?php
-				$cats = get_categories( array( 'orderby' => 'count', 'order' => 'DESC', 'number' => 5, 'hide_empty' => true ) );
+				$cats = get_categories( array( 'orderby' => 'count', 'order' => 'DESC', 'number' => 5, 'hide_empty' => true, 'exclude' => array( (int) get_option( 'default_category' ) ) ) );
 				if ( count( $cats ) > 1 ) :
 					?>
 					<nav class="tabs" aria-label="分类">
