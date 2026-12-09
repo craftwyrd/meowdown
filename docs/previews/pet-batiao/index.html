@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>网页宠物 · 呆猫八条形象包预览</title>
+<style>
+  :root { --ink: #2a2230; --paper: #fff; --line: #ece4e8; --accent: #d9548c; }
+  body { margin: 0; min-height: 100vh; background: #fbf7f9; color: var(--ink); font: 15px/1.7 system-ui, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 48px 20px 200px; }
+  h1 { font-size: 22px; margin: 0 0 8px; }
+  li { margin: 4px 0; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+  button { font: inherit; padding: 6px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); cursor: pointer; }
+  code { background: #f1eaee; padding: 1px 5px; border-radius: 5px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>呆猫八条 · 网页宠物预览</h1>
+  <p>直接加载主题的 <code>assets/js/pet.js</code> 和 <code>pets/batiao/pack.json</code>，和博客上的效果一致。需要用本地服务器打开（如在主题根目录运行 <code>npx serve</code> 或 <code>python -m http.server</code>，再访问 <code>/docs/previews/pet-batiao/</code>）。</p>
+  <ul>
+    <li>单击：随机表情贴纸 + 台词，或换个姿势</li>
+    <li>连戳 5 下：生气、背过身去</li>
+    <li>拖起来再松手：会摔下来，摔得高会晕</li>
+    <li>睡着时点它：被吵醒</li>
+    <li>鼠标在窗口底部晃：偶尔扑过来</li>
+  </ul>
+  <div class="row">
+    <button type="button" data-like>模拟点赞文章</button>
+    <button type="button" data-pet-toggle>收起八条</button>
+  </div>
+</main>
+<script>
+  const ROOT = '../../../'
+  fetch(ROOT + 'pets/batiao/pack.json')
+    .then((r) => r.json())
+    .then((pack) => {
+      pack.base = ROOT + 'pets/batiao/'
+      window.MEOWDOWN_PET = {
+        name: '八条',
+        size: 110,
+        lines: ['喵？', '代码写完了吗？', '今天也要好好吃饭'],
+        pack,
+      }
+    })
+    .catch((err) => console.warn('形象包加载失败，用内置小猫', err))
+    .finally(() => {
+      const s = document.createElement('script')
+      s.src = ROOT + 'assets/js/pet.js'
+      document.body.appendChild(s)
+    })
+  document.querySelector('[data-like]').addEventListener('click', () => document.dispatchEvent(new CustomEvent('meowdown:like')))
+</script>
+</body>
+</html>

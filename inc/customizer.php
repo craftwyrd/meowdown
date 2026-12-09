@@ -55,6 +55,7 @@ function meowdown_defaults() {
 		'pet_enable'     => true,
 		'pet_name'       => '八条',
 		'pet_size'       => 100,
+		'pet_pack'       => 'batiao',
 		'pet_lines'      => "喵？\n代码写完了吗？\n摸摸头 ♥\n今天也要好好吃饭\n……（发呆中）\n再摸要收费了",
 		'pet_skin_idle'  => '',
 		'pet_skin_walk'  => '',
@@ -178,7 +179,15 @@ add_action( 'customize_register', function ( WP_Customize_Manager $wp ) {
 	$add( 'pet_name', 'meowdown_pet', '宠物名字' );
 	$add( 'pet_size', 'meowdown_pet', '宽度（像素）', 'number', array( 'input_attrs' => array( 'min' => 60, 'max' => 240 ) ) );
 	$add( 'pet_lines', 'meowdown_pet', '点击时的台词', 'textarea', array( 'description' => '一行一句' ) );
-	$add( 'pet_skin_idle', 'meowdown_pet', '自定义形象：站立/发呆', 'image', array( 'description' => '四张图都留空使用内置小猫。支持 PNG / GIF / WebP / SVG，朝右绘制；只传这一张也可以，其余状态会复用它。' ) );
+	$packs = array( '' => '不用形象包' );
+	foreach ( meowdown_pet_packs() as $slug => $pack ) {
+		$packs[ $slug ] = $pack['name'] ?? $slug;
+	}
+	$add( 'pet_pack', 'meowdown_pet', '形象包', 'select', array(
+		'choices'     => $packs,
+		'description' => '形象包放在主题的 pets/ 或 wp-content/uploads/meowdown-pets/ 目录下，格式见主题里的 pets/README.md。选中的形象包找不到时，会用下面的自定义图片或内置小猫。',
+	) );
+	$add( 'pet_skin_idle', 'meowdown_pet', '自定义形象：站立/发呆', 'image', array( 'description' => '不用形象包时生效；四张图都留空使用内置小猫。支持 PNG / GIF / WebP / SVG，朝右绘制；只传这一张也可以，其余状态会复用它。' ) );
 	$add( 'pet_skin_walk', 'meowdown_pet', '自定义形象：走路', 'image' );
 	$add( 'pet_skin_sleep', 'meowdown_pet', '自定义形象：睡觉', 'image' );
 	$add( 'pet_skin_drag', 'meowdown_pet', '自定义形象：被拎起来', 'image' );

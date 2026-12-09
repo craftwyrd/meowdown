@@ -3,3 +3,7 @@ Thumbs.db
 .idea/
 .vscode/
 *.log
+
+# 宠物形象包：素材有版权，不进仓库（格式说明 pets/README.md 除外）
+pets/*
+!pets/README.md

@@ -1,12 +1,27 @@
 /* 网页宠物
  * 行为：发呆 / 散步 / 睡觉 / 伸懒腰 / 追鼠标；点击说话，拖起来能扔，落地会弹一下
- * 形象：默认内置原创 SVG 小猫；在「外观 → 自定义 → 网页宠物」上传图片即可替换（朝右绘制）
+ * 形象（优先级从高到低）：
+ *   1. 形象包：pets/<名字>/pack.json，多姿势 + 气泡表情贴纸 + 按事件的台词（格式见 pets/README.md）
+ *   2. 在「外观 → 自定义 → 网页宠物」上传的图片（朝右绘制）
+ *   3. 内置原创 SVG 小猫
  */
 ;(() => {
   const CFG = window.MEOWDOWN_PET || {}
   const NAME = CFG.name || '小猫'
-  const SKIN = CFG.skin || {}
+  const PACK = CFG.pack && CFG.pack.poses ? CFG.pack : null
+  // 形象包里的相对路径都以包目录为基准
+  const url = (p) => (!p || !PACK || /^(https?:)?\/\//.test(p) ? p : PACK.base + p)
+  const list = (v) => (Array.isArray(v) ? v : v ? [v] : []).map(url)
+  const POSES = {}
+  if (PACK) for (const k in PACK.poses) POSES[k] = list(PACK.poses[k])
+  const FACES = {}
+  if (PACK) for (const k in PACK.faces || {}) FACES[k] = url(PACK.faces[k])
+  const EVENTS = (PACK && PACK.events) || {}
+  const SKIN = PACK
+    ? { idle: POSES.idle?.[0], walk: POSES.walk?.[0], sleep: POSES.sleep?.[0], drag: POSES.drag?.[0] }
+    : CFG.skin || {}
   const useImages = Boolean(SKIN.idle || SKIN.walk || SKIN.sleep || SKIN.drag)
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)]
   const W = Math.min(240, Math.max(60, Number(CFG.size) || 100))
   let H = Math.round(W * 0.83)
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -50,6 +65,21 @@
   .pet-bubble { position: absolute; left: 50%; bottom: calc(100% + 6px); translate: -50% 0; padding: 5px 12px; border-radius: 12px; white-space: nowrap; font-size: 13px; color: var(--ink, #2a2230); background: var(--paper, #fff); border: 1px solid var(--line, #ece4e8); box-shadow: 0 6px 18px rgb(42 34 48 / .12); opacity: 0; scale: .8; transition: opacity .2s, scale .2s; pointer-events: none; }
   .pet-bubble::after { content: ''; position: absolute; left: 50%; top: 100%; width: 8px; height: 8px; translate: -50% -50%; rotate: 45deg; background: inherit; border: inherit; border-top: 0; border-left: 0; }
   .pet-bubble.on { opacity: 1; scale: 1; }
+  .pet-bubble.face { display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 5px; border-radius: 14px; }
+  .pet-bubble img { width: 40px; height: 40px; border-radius: 9px; flex: none; }
+  .pet.hop.walk .pet-img { animation: pet-hop .3s ease-in-out infinite alternate; }
+  .pet.hop.run .pet-img { animation-duration: .16s; }
+  .pet.hop.sleep .pet-img { animation: pet-breathe 3.2s ease-in-out infinite; }
+  .pet.hop.drag .pet-img { animation: pet-dangle .5s ease-in-out infinite alternate; transform-origin: 50% 0; }
+  .pet.hop .pet-img.swap { animation: pet-swap .28s ease-out; }
+  .pet-zzz { position: absolute; right: 16%; top: 30%; font: 700 14px/1 Consolas, monospace; color: #9a8fb0; opacity: 0; transition: opacity .3s; pointer-events: none; }
+  .pet.sleep .pet-zzz { opacity: 1; }
+  .pet-zzz i { position: absolute; font-style: normal; animation: pet-z 2.4s ease-in infinite; }
+  .pet-zzz i:nth-child(2) { left: 9px; top: -10px; font-size: 11px; animation-delay: -.8s; } .pet-zzz i:nth-child(3) { left: 16px; top: -18px; font-size: 9px; animation-delay: -1.6s; }
+  @keyframes pet-hop { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-7%) rotate(3deg); } }
+  @keyframes pet-breathe { 0%, 100% { transform: none; } 50% { transform: scale(1.02, .97); } }
+  @keyframes pet-dangle { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+  @keyframes pet-swap { from { transform: scale(.92, 1.06); } to { transform: none; } }
   .pet-heart { position: absolute; left: 50%; top: 10px; color: var(--accent, #d9548c); font-size: 16px; pointer-events: none; animation: pet-heart .9s ease-out forwards; }
   @keyframes pet-tail { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(14deg); } }
   @keyframes pet-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
@@ -99,8 +129,8 @@
 
   document.head.insertAdjacentHTML('beforeend', `<style>${css}</style>`)
   const el = document.createElement('div')
-  el.className = 'pet left'
-  el.innerHTML = `<div class="pet-bubble" role="status"></div><div class="pet-flip">${useImages ? `<img class="pet-img" alt="网页宠物${NAME}" draggable="false">` : svg}</div>`
+  el.className = PACK ? 'pet left hop' : 'pet left'
+  el.innerHTML = `<div class="pet-bubble" role="status"></div><div class="pet-flip">${useImages ? `<img class="pet-img" alt="网页宠物${NAME}" draggable="false">` : svg}</div>${useImages ? '<span class="pet-zzz" aria-hidden="true"><i>z</i><i>z</i><i>z</i></span>' : ''}`
   document.body.appendChild(el)
   const bubble = el.querySelector('.pet-bubble')
   const flip = el.querySelector('.pet-flip')
@@ -108,13 +138,20 @@
   // 自定义形象：每个状态一张图，缺的用「站立」那张（再缺就用任意一张）
   const fallbackSkin = SKIN.idle || SKIN.walk || SKIN.sleep || SKIN.drag
   const skinFor = (s) => {
-    const key = s === 'run' ? 'walk' : s === 'fall' ? 'drag' : s === 'stretch' ? 'idle' : s
+    if (s === 'pose' && POSES[poseKey]) return pick(POSES[poseKey])
+    if (s === 'idle' && POSES.idle) return pick(POSES.idle)
+    const key = s === 'run' ? 'walk' : s === 'fall' ? 'drag' : s === 'stretch' || s === 'pose' ? 'idle' : s
     return SKIN[key] || fallbackSkin
   }
   if (useImages) {
     svgEl.src = fallbackSkin
     svgEl.addEventListener('load', () => (H = el.offsetHeight || H))
+    svgEl.addEventListener('animationend', (e) => e.animationName === 'pet-swap' && svgEl.classList.remove('swap'))
+    // 形象包的图都预先载好，切换姿势时不闪
+    if (PACK) for (const k in POSES) POSES[k].forEach((src) => (new Image().src = src))
   }
+  // 姿势镜像：图默认朝右；形象包可以声明 facing: left
+  const FLIP = PACK && PACK.facing === 'left' ? -1 : 1
 
   // ── 状态 ──
   let x = Math.max(10, innerWidth * 0.72)
@@ -128,6 +165,7 @@
   let pokes = 0
   let pokeTimer = 0
   let bubbleTimer = 0
+  let poseKey = ''
   const MOVE = ['walk', 'run']
   const maxX = () => innerWidth - W - 8
   const rand = (a, b) => a + Math.random() * (b - a)
@@ -145,14 +183,42 @@
     if (s === 'idle' && Math.random() < 0.4) el.classList.add('tilt')
     if (useImages) {
       const src = skinFor(s)
-      if (src && svgEl.getAttribute('src') !== src) svgEl.src = src
+      if (src && svgEl.getAttribute('src') !== src) {
+        svgEl.src = src
+        if (PACK && !['walk', 'run', 'drag', 'sleep'].includes(s)) {
+          svgEl.classList.remove('swap')
+          void svgEl.offsetWidth
+          svgEl.classList.add('swap')
+        }
+      }
     }
   }
-  const say = (text, ms = 2200) => {
-    bubble.textContent = text
+  // 摆一个形象包里的姿势（没有这个姿势就只是发呆）
+  const pose = (key, ms) => {
+    poseKey = key
+    setState(POSES[key] ? 'pose' : 'idle', ms)
+  }
+  const say = (text, ms = 2200, face = '') => {
+    bubble.textContent = ''
+    bubble.classList.toggle('face', Boolean(face))
+    if (face) {
+      const img = document.createElement('img')
+      img.src = face
+      img.alt = ''
+      bubble.appendChild(img)
+    }
+    bubble.append(text)
     bubble.classList.add('on')
     clearTimeout(bubbleTimer)
     bubbleTimer = setTimeout(() => bubble.classList.remove('on'), ms)
+  }
+  // 按事件反应：形象包里有这个事件就随机挑一条（表情贴纸 + 台词 + 姿势），否则说默认台词
+  const react = (event, text, ms = 2200) => {
+    const r = EVENTS[event] && EVENTS[event].length ? pick(EVENTS[event]) : null
+    if (!r) return say(text, ms), false
+    say(r.say || text, ms, (r.face && FACES[r.face]) || '')
+    if (r.pose && POSES[r.pose] && !['drag', 'fall'].includes(state)) pose(r.pose, ms + 600)
+    return Boolean(r.pose && POSES[r.pose])
   }
   const heart = () => {
     const h = document.createElement('span')
@@ -177,7 +243,13 @@
       goTo(tx)
     } else if (r < 0.78) setState('idle', rand(2000, 5000))
     else if (r < 0.9) setState('sleep', rand(9000, 16000))
-    else setState('stretch', 1400)
+    else if (PACK && PACK.idlePoses) {
+      const keys = Object.keys(PACK.idlePoses).filter((k) => POSES[k])
+      const k = keys.length ? pick(keys) : ''
+      if (!k) return setState('idle', rand(2000, 5000))
+      const [a, b] = PACK.idlePoses[k]
+      pose(k, rand(a, b))
+    } else setState('stretch', 1400)
   }
 
   // ── 主循环 ──
@@ -191,8 +263,9 @@
       const step = speed * dt
       if (Math.abs(d) <= step) {
         x = target
-        if (state === 'run' && Math.random() < 0.5) say('抓到了！', 1400)
+        const caught = state === 'run' && Math.random() < 0.5
         setState('idle', rand(1500, 3500))
+        if (caught) react('catch', '抓到了！', 1400)
       } else x += step * dir
     } else if (state === 'fall') {
       vy += 2000 * dt
@@ -202,12 +275,12 @@
         el.classList.remove('land')
         void el.offsetWidth
         el.classList.add('land')
-        say(vy > 900 ? '喵呜！好痛' : '喵！', 1600)
         flip.style.rotate = '0deg'
         setState('idle', 2500)
+        react(vy > 900 ? 'fall' : 'land', vy > 900 ? '喵呜！好痛' : '喵！', 1600)
       }
     } else if (until && t > until) next()
-    el.classList.toggle('left', dir < 0)
+    el.classList.toggle('left', dir * FLIP < 0)
     el.style.transform = `translate(${x}px, ${-y}px)`
     requestAnimationFrame(tick)
   }
@@ -241,7 +314,7 @@
     if (!down.moved) {
       down.moved = true
       setState('drag')
-      say('放我下来喵！', 1800)
+      react('drag', '放我下来喵！', 1800)
     }
     x = Math.min(innerWidth - W, Math.max(0, e.clientX - down.ox))
     y = Math.max(0, innerHeight - (e.clientY - down.oy) - H)
@@ -262,20 +335,23 @@
     }
     // 单击
     if (state === 'sleep') {
-      say('唔……谁吵我', 1800)
-      return setState('idle', 2500)
+      setState('idle', 2500)
+      return react('wake', '唔……谁吵我', 1800)
     }
     pokes++
     clearTimeout(pokeTimer)
     pokeTimer = setTimeout(() => (pokes = 0), 1500)
     if (pokes >= 5) {
       pokes = 0
-      say('别戳啦！', 1500)
-      return goTo(x < innerWidth / 2 ? maxX() : 8, true)
+      // 形象包有生气的姿势（比如背过身）就原地生闷气，否则跑开
+      if (!react('angry', '别戳啦！', 2400)) goTo(x < innerWidth / 2 ? maxX() : 8, true)
+      return
     }
     heart()
-    say(LINES[Math.floor(Math.random() * LINES.length)])
     setState('idle', 3000)
+    // 形象包的点击反应和自定义台词各占一半
+    if (EVENTS.click && EVENTS.click.length && (CFG.lines?.length ? Math.random() < 0.5 : true)) react('click', '', 2400)
+    else say(pick(LINES))
   })
 
   addEventListener('resize', () => {
@@ -293,7 +369,13 @@
     if (!e.target.closest('[data-pet-toggle]')) return
     localStorage.setItem(KEY, el.hidden ? '0' : '1')
     sync()
-    if (!el.hidden) say('我回来啦～')
+    if (!el.hidden) react('greet', '我回来啦～')
+  })
+  // 文章被点赞时（main.js 发出）
+  document.addEventListener('meowdown:like', () => {
+    if (el.hidden || ['drag', 'fall'].includes(state)) return
+    heart()
+    react('like', '谢谢你的喜欢！', 2600)
   })
   sync()
 })()

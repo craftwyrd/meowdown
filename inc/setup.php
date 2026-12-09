@@ -103,6 +103,7 @@ add_action( 'wp_enqueue_scripts', function () {
 			'name'  => meowdown_opt( 'pet_name' ),
 			'lines' => $lines,
 			'size'  => (int) meowdown_opt( 'pet_size' ),
+			'pack'  => meowdown_pet_packs()[ meowdown_opt( 'pet_pack' ) ] ?? null,
 			'skin'  => array(
 				'idle'  => meowdown_opt( 'pet_skin_idle' ),
 				'walk'  => meowdown_opt( 'pet_skin_walk' ),
@@ -112,6 +113,40 @@ add_action( 'wp_enqueue_scripts', function () {
 		) );
 	}
 } );
+
+/**
+ * 网页宠物形象包
+ *
+ * 放在主题的 pets/<名字>/ 或 wp-content/uploads/meowdown-pets/<名字>/ 下，
+ * 目录里有 pack.json 即可被识别（格式见 pets/README.md）；同名时 uploads 里的优先。
+ *
+ * @return array<string, array> 名字 => pack.json 内容（附带 base：图片相对路径的基准网址）
+ */
+function meowdown_pet_packs() {
+	static $packs = null;
+	if ( null !== $packs ) {
+		return $packs;
+	}
+	$packs   = array();
+	$uploads = wp_upload_dir( null, false );
+	$roots   = array(
+		array( MEOWDOWN_DIR . '/pets', MEOWDOWN_URI . '/pets' ),
+		array( $uploads['basedir'] . '/meowdown-pets', $uploads['baseurl'] . '/meowdown-pets' ),
+	);
+	foreach ( $roots as list( $dir, $url ) ) {
+		foreach ( glob( $dir . '/*/pack.json' ) ?: array() as $file ) {
+			$folder = basename( dirname( $file ) );
+			$slug   = sanitize_key( $folder );
+			$data   = json_decode( preg_replace( '/^\xEF\xBB\xBF/', '', (string) file_get_contents( $file ) ), true ); // 去掉记事本加的 BOM
+			if ( '' === $slug || ! is_array( $data ) || empty( $data['poses'] ) ) {
+				continue;
+			}
+			$data['base']   = $url . '/' . rawurlencode( $folder ) . '/';
+			$packs[ $slug ] = $data;
+		}
+	}
+	return $packs;
+}
 
 /**
  * 首屏前确定明暗主题，避免闪烁

@@ -354,6 +354,7 @@
           likeBtn.classList.remove('pop')
           void likeBtn.offsetWidth
           likeBtn.classList.add('pop')
+          document.dispatchEvent(new CustomEvent('meowdown:like'))
         }
       } catch (err) {
         console.warn('[meowdown] 点赞失败', err)
