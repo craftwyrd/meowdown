@@ -13,7 +13,7 @@ if ( post_password_required() ) {
 	<h2 class="section-title">评论 <span class="chip t-accent"><?php echo (int) get_comments_number(); ?></span></h2>
 
 	<?php if ( comments_open() ) : ?>
-		<?php miaowo_comment_form(); ?>
+		<?php meowdown_comment_form(); ?>
 	<?php else : ?>
 		<p class="muted">评论已关闭。</p>
 	<?php endif; ?>
@@ -22,7 +22,7 @@ if ( post_password_required() ) {
 		<ol class="comment-list">
 			<?php
 			wp_list_comments( array(
-				'callback'    => 'miaowo_comment',
+				'callback'    => 'meowdown_comment',
 				'style'       => 'ol',
 				'avatar_size' => 38,
 			) );

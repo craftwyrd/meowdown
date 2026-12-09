@@ -1,6 +1,6 @@
 <?php
 /**
- * 主题设置：外观 → 自定义 → 「Miaowo 主题设置」
+ * 主题设置：外观 → 自定义 → 「Meowdown 主题设置」
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * 所有设置项的默认值
  */
-function miaowo_defaults() {
+function meowdown_defaults() {
 	return array(
 		// 外观
 		'color_scheme'   => 'auto',
@@ -66,30 +66,30 @@ function miaowo_defaults() {
 /**
  * 读取设置
  */
-function miaowo_opt( $key ) {
-	$defaults = miaowo_defaults();
-	return get_theme_mod( 'miaowo_' . $key, $defaults[ $key ] ?? '' );
+function meowdown_opt( $key ) {
+	$defaults = meowdown_defaults();
+	return get_theme_mod( 'meowdown_' . $key, $defaults[ $key ] ?? '' );
 }
 
 add_action( 'customize_register', function ( WP_Customize_Manager $wp ) {
-	$d = miaowo_defaults();
+	$d = meowdown_defaults();
 
-	$wp->add_panel( 'miaowo', array(
-		'title'    => 'Miaowo 主题设置',
+	$wp->add_panel( 'meowdown', array(
+		'title'    => 'Meowdown 主题设置',
 		'priority' => 30,
 	) );
 
 	$sections = array(
-		'miaowo_look'    => '外观',
-		'miaowo_hero'    => '首页欢迎区',
-		'miaowo_profile' => '博主信息与社交',
-		'miaowo_side'    => '侧栏与站点跳板',
-		'miaowo_post'    => '文章与评论',
-		'miaowo_footer'  => '页脚与备案',
-		'miaowo_pet'     => '网页宠物',
+		'meowdown_look'    => '外观',
+		'meowdown_hero'    => '首页欢迎区',
+		'meowdown_profile' => '博主信息与社交',
+		'meowdown_side'    => '侧栏与站点跳板',
+		'meowdown_post'    => '文章与评论',
+		'meowdown_footer'  => '页脚与备案',
+		'meowdown_pet'     => '网页宠物',
 	);
 	foreach ( $sections as $id => $title ) {
-		$wp->add_section( $id, array( 'title' => $title, 'panel' => 'miaowo' ) );
+		$wp->add_section( $id, array( 'title' => $title, 'panel' => 'meowdown' ) );
 	}
 
 	/**
@@ -97,7 +97,7 @@ add_action( 'customize_register', function ( WP_Customize_Manager $wp ) {
 	 */
 	$add = function ( $key, $section, $label, $type = 'text', $extra = array() ) use ( $wp, $d ) {
 		$sanitize = array(
-			'checkbox' => 'miaowo_sanitize_bool',
+			'checkbox' => 'meowdown_sanitize_bool',
 			'number'   => 'absint',
 			'url'      => 'esc_url_raw',
 			'email'    => 'sanitize_email',
@@ -106,7 +106,7 @@ add_action( 'customize_register', function ( WP_Customize_Manager $wp ) {
 			'select'   => 'sanitize_key',
 			'date'     => 'sanitize_text_field',
 		);
-		$wp->add_setting( 'miaowo_' . $key, array(
+		$wp->add_setting( 'meowdown_' . $key, array(
 			'default'           => $d[ $key ],
 			'sanitize_callback' => $sanitize[ $type ] ?? 'sanitize_text_field',
 		) );
@@ -117,73 +117,73 @@ add_action( 'customize_register', function ( WP_Customize_Manager $wp ) {
 		), $extra );
 		if ( 'image' === $type ) {
 			unset( $args['type'] );
-			$wp->add_control( new WP_Customize_Image_Control( $wp, 'miaowo_' . $key, $args ) );
+			$wp->add_control( new WP_Customize_Image_Control( $wp, 'meowdown_' . $key, $args ) );
 		} else {
-			$wp->add_control( 'miaowo_' . $key, $args );
+			$wp->add_control( 'meowdown_' . $key, $args );
 		}
 	};
 
 	// 外观
-	$add( 'color_scheme', 'miaowo_look', '默认配色', 'select', array(
+	$add( 'color_scheme', 'meowdown_look', '默认配色', 'select', array(
 		'choices'     => array( 'auto' => '跟随系统', 'light' => '浅色', 'dark' => '暗色' ),
 		'description' => '访客手动切换后会记住自己的选择',
 	) );
-	$add( 'brand_suffix', 'miaowo_look', '站点名后的小字', 'text', array( 'description' => '如 ~/blog，留空不显示' ) );
-	$add( 'since', 'miaowo_look', '建站日期', 'date', array( 'description' => '用于计算「运行天数」，格式 2024-01-01' ) );
+	$add( 'brand_suffix', 'meowdown_look', '站点名后的小字', 'text', array( 'description' => '如 ~/blog，留空不显示' ) );
+	$add( 'since', 'meowdown_look', '建站日期', 'date', array( 'description' => '用于计算「运行天数」，格式 2024-01-01' ) );
 
 	// 欢迎区
-	$add( 'hero_enable', 'miaowo_hero', '显示首页欢迎区', 'checkbox' );
-	$add( 'hero_prompt', 'miaowo_hero', '终端提示行' );
-	$add( 'hero_title', 'miaowo_hero', '标题', 'textarea', array( 'description' => '换行即换行；{name} 会替换为渐变色的站点名' ) );
-	$add( 'hero_desc', 'miaowo_hero', '简介', 'textarea' );
-	$add( 'hero_btn_text', 'miaowo_hero', '主按钮文字（跳到最新文章）' );
-	$add( 'hero_btn2_text', 'miaowo_hero', '次按钮文字', 'text', array( 'description' => '如「去直播间」，留空不显示' ) );
-	$add( 'hero_btn2_url', 'miaowo_hero', '次按钮链接', 'url' );
+	$add( 'hero_enable', 'meowdown_hero', '显示首页欢迎区', 'checkbox' );
+	$add( 'hero_prompt', 'meowdown_hero', '终端提示行' );
+	$add( 'hero_title', 'meowdown_hero', '标题', 'textarea', array( 'description' => '换行即换行；{name} 会替换为渐变色的站点名' ) );
+	$add( 'hero_desc', 'meowdown_hero', '简介', 'textarea' );
+	$add( 'hero_btn_text', 'meowdown_hero', '主按钮文字（跳到最新文章）' );
+	$add( 'hero_btn2_text', 'meowdown_hero', '次按钮文字', 'text', array( 'description' => '如「去直播间」，留空不显示' ) );
+	$add( 'hero_btn2_url', 'meowdown_hero', '次按钮链接', 'url' );
 
 	// 博主
-	$add( 'profile_avatar', 'miaowo_profile', '头像', 'image' );
-	$add( 'profile_name', 'miaowo_profile', '昵称', 'text', array( 'description' => '留空使用站点标题' ) );
-	$add( 'profile_role', 'miaowo_profile', '身份（等宽小字）' );
-	$add( 'profile_bio', 'miaowo_profile', '一句话介绍', 'textarea' );
-	$add( 'social_github', 'miaowo_profile', 'GitHub 链接', 'url' );
-	$add( 'social_gitee', 'miaowo_profile', 'Gitee 链接', 'url' );
-	$add( 'social_bili', 'miaowo_profile', 'B 站链接', 'url' );
-	$add( 'social_email', 'miaowo_profile', '邮箱', 'email' );
-	$add( 'social_rss', 'miaowo_profile', '显示 RSS 订阅', 'checkbox' );
+	$add( 'profile_avatar', 'meowdown_profile', '头像', 'image' );
+	$add( 'profile_name', 'meowdown_profile', '昵称', 'text', array( 'description' => '留空使用站点标题' ) );
+	$add( 'profile_role', 'meowdown_profile', '身份（等宽小字）' );
+	$add( 'profile_bio', 'meowdown_profile', '一句话介绍', 'textarea' );
+	$add( 'social_github', 'meowdown_profile', 'GitHub 链接', 'url' );
+	$add( 'social_gitee', 'meowdown_profile', 'Gitee 链接', 'url' );
+	$add( 'social_bili', 'meowdown_profile', 'B 站链接', 'url' );
+	$add( 'social_email', 'meowdown_profile', '邮箱', 'email' );
+	$add( 'social_rss', 'meowdown_profile', '显示 RSS 订阅', 'checkbox' );
 
 	// 侧栏
-	$add( 'side_profile', 'miaowo_side', '显示博主卡片', 'checkbox' );
-	$add( 'side_sites', 'miaowo_side', '显示「我的站点」（来自「站点跳板」菜单）', 'checkbox' );
-	$add( 'side_tags', 'miaowo_side', '显示标签', 'checkbox' );
-	$add( 'side_archive', 'miaowo_side', '显示归档', 'checkbox' );
-	$add( 'portal_inline', 'miaowo_side', '顶栏直接显示几个站点', 'number', array(
+	$add( 'side_profile', 'meowdown_side', '显示博主卡片', 'checkbox' );
+	$add( 'side_sites', 'meowdown_side', '显示「我的站点」（来自「站点跳板」菜单）', 'checkbox' );
+	$add( 'side_tags', 'meowdown_side', '显示标签', 'checkbox' );
+	$add( 'side_archive', 'meowdown_side', '显示归档', 'checkbox' );
+	$add( 'portal_inline', 'meowdown_side', '顶栏直接显示几个站点', 'number', array(
 		'description' => '「站点跳板」菜单的前 N 项直接显示在顶栏，其余收进「站点」下拉。菜单项的「CSS 类」可填 icon-video / icon-tool / icon-pulse / icon-book / icon-image / icon-code / icon-music 选择图标，「描述」会显示为副标题。',
 		'input_attrs' => array( 'min' => 0, 'max' => 5 ),
 	) );
 
 	// 文章
-	$add( 'post_toc', 'miaowo_post', '显示文章目录', 'checkbox' );
-	$add( 'post_like', 'miaowo_post', '显示点赞按钮', 'checkbox' );
-	$add( 'post_license', 'miaowo_post', '文末版权声明', 'textarea', array( 'description' => '留空不显示' ) );
-	$add( 'gravatar', 'miaowo_post', '评论使用 Gravatar 头像', 'checkbox', array( 'description' => '关闭时使用昵称首字母头像，不请求任何外部服务' ) );
-	$add( 'gravatar_url', 'miaowo_post', 'Gravatar 镜像地址', 'url' );
+	$add( 'post_toc', 'meowdown_post', '显示文章目录', 'checkbox' );
+	$add( 'post_like', 'meowdown_post', '显示点赞按钮', 'checkbox' );
+	$add( 'post_license', 'meowdown_post', '文末版权声明', 'textarea', array( 'description' => '留空不显示' ) );
+	$add( 'gravatar', 'meowdown_post', '评论使用 Gravatar 头像', 'checkbox', array( 'description' => '关闭时使用昵称首字母头像，不请求任何外部服务' ) );
+	$add( 'gravatar_url', 'meowdown_post', 'Gravatar 镜像地址', 'url' );
 
 	// 页脚
-	$add( 'footer_text', 'miaowo_footer', '页脚文字', 'text', array( 'description' => '留空显示「© 年份 站点名」' ) );
-	$add( 'icp', 'miaowo_footer', 'ICP 备案号' );
-	$add( 'police_beian', 'miaowo_footer', '公安备案号' );
+	$add( 'footer_text', 'meowdown_footer', '页脚文字', 'text', array( 'description' => '留空显示「© 年份 站点名」' ) );
+	$add( 'icp', 'meowdown_footer', 'ICP 备案号' );
+	$add( 'police_beian', 'meowdown_footer', '公安备案号' );
 
 	// 宠物
-	$add( 'pet_enable', 'miaowo_pet', '启用网页宠物', 'checkbox' );
-	$add( 'pet_name', 'miaowo_pet', '宠物名字' );
-	$add( 'pet_size', 'miaowo_pet', '宽度（像素）', 'number', array( 'input_attrs' => array( 'min' => 60, 'max' => 240 ) ) );
-	$add( 'pet_lines', 'miaowo_pet', '点击时的台词', 'textarea', array( 'description' => '一行一句' ) );
-	$add( 'pet_skin_idle', 'miaowo_pet', '自定义形象：站立/发呆', 'image', array( 'description' => '四张图都留空使用内置小猫。支持 PNG / GIF / WebP / SVG，朝右绘制；只传这一张也可以，其余状态会复用它。' ) );
-	$add( 'pet_skin_walk', 'miaowo_pet', '自定义形象：走路', 'image' );
-	$add( 'pet_skin_sleep', 'miaowo_pet', '自定义形象：睡觉', 'image' );
-	$add( 'pet_skin_drag', 'miaowo_pet', '自定义形象：被拎起来', 'image' );
+	$add( 'pet_enable', 'meowdown_pet', '启用网页宠物', 'checkbox' );
+	$add( 'pet_name', 'meowdown_pet', '宠物名字' );
+	$add( 'pet_size', 'meowdown_pet', '宽度（像素）', 'number', array( 'input_attrs' => array( 'min' => 60, 'max' => 240 ) ) );
+	$add( 'pet_lines', 'meowdown_pet', '点击时的台词', 'textarea', array( 'description' => '一行一句' ) );
+	$add( 'pet_skin_idle', 'meowdown_pet', '自定义形象：站立/发呆', 'image', array( 'description' => '四张图都留空使用内置小猫。支持 PNG / GIF / WebP / SVG，朝右绘制；只传这一张也可以，其余状态会复用它。' ) );
+	$add( 'pet_skin_walk', 'meowdown_pet', '自定义形象：走路', 'image' );
+	$add( 'pet_skin_sleep', 'meowdown_pet', '自定义形象：睡觉', 'image' );
+	$add( 'pet_skin_drag', 'meowdown_pet', '自定义形象：被拎起来', 'image' );
 } );
 
-function miaowo_sanitize_bool( $value ) {
+function meowdown_sanitize_bool( $value ) {
 	return (bool) $value;
 }

@@ -17,7 +17,7 @@ the_post();
 		<section class="content">
 			<article <?php post_class( 'card article' ); ?>>
 				<?php if ( has_post_thumbnail() ) : ?>
-					<div class="article-cover"><?php the_post_thumbnail( 'miaowo-banner' ); ?></div>
+					<div class="article-cover"><?php the_post_thumbnail( 'meowdown-banner' ); ?></div>
 				<?php endif; ?>
 				<div class="prose" data-prose>
 					<?php

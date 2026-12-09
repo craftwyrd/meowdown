@@ -8,25 +8,25 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** 博主昵称，未设置时用站点标题 */
-function miaowo_author_name() {
-	$name = miaowo_opt( 'profile_name' );
+function meowdown_author_name() {
+	$name = meowdown_opt( 'profile_name' );
 	return $name ? $name : get_bloginfo( 'name' );
 }
 
 /** 根据任意字符串稳定地挑一个配色 */
-function miaowo_tone( $key ) {
+function meowdown_tone( $key ) {
 	$tones = array( 't-accent', 't-lilac', 't-mint', 't-sky', 't-amber' );
 	return $tones[ abs( crc32( (string) $key ) ) % count( $tones ) ];
 }
 
 /** 文章主分类 */
-function miaowo_primary_category( $post = null ) {
+function meowdown_primary_category( $post = null ) {
 	$cats = get_the_category( $post ? $post->ID : 0 );
 	return $cats ? $cats[0] : null;
 }
 
 /** 阅读时长（分钟），中文按 400 字/分钟估算 */
-function miaowo_reading_minutes( $post = null ) {
+function meowdown_reading_minutes( $post = null ) {
 	$post  = get_post( $post );
 	$text  = wp_strip_all_tags( strip_shortcodes( $post->post_content ) );
 	$count = mb_strlen( preg_replace( '/\s+/u', '', $text ) );
@@ -34,7 +34,7 @@ function miaowo_reading_minutes( $post = null ) {
 }
 
 /** 摘要：优先手写摘要，否则截取正文 */
-function miaowo_excerpt( $post = null, $length = 110 ) {
+function meowdown_excerpt( $post = null, $length = 110 ) {
 	$post = get_post( $post );
 	if ( has_excerpt( $post ) ) {
 		$text = $post->post_excerpt;
@@ -52,7 +52,7 @@ function miaowo_excerpt( $post = null, $length = 110 ) {
 /**
  * 封面图地址：特色图片 → 正文第一张图 → 自动生成的封面
  */
-function miaowo_cover_url( $post = null, $size = 'miaowo-card' ) {
+function meowdown_cover_url( $post = null, $size = 'meowdown-card' ) {
 	$post = get_post( $post );
 	if ( has_post_thumbnail( $post ) ) {
 		$url = get_the_post_thumbnail_url( $post, $size );
@@ -66,18 +66,18 @@ function miaowo_cover_url( $post = null, $size = 'miaowo-card' ) {
 	if ( preg_match( '/!\[[^\]]*\]\(([^)\s]+)/', $post->post_content, $m ) ) {
 		return $m[1];
 	}
-	return miaowo_generated_cover( $post, 'miaowo-banner' === $size );
+	return meowdown_generated_cover( $post, 'meowdown-banner' === $size );
 }
 
 /**
  * 生成 SVG 封面（data URI），颜色由文章 ID 决定，图案中间显示分类首字
  */
-function miaowo_generated_cover( $post, $wide = false ) {
+function meowdown_generated_cover( $post, $wide = false ) {
 	$post  = get_post( $post );
-	$seed  = abs( crc32( 'miaowo' . $post->ID ) );
+	$seed  = abs( crc32( 'meowdown' . $post->ID ) );
 	$pairs = array( array( 160, 200 ), array( 330, 290 ), array( 265, 220 ), array( 205, 245 ), array( 38, 350 ), array( 180, 260 ), array( 300, 340 ) );
 	list( $a, $b ) = $pairs[ $seed % count( $pairs ) ];
-	$cat   = miaowo_primary_category( $post );
+	$cat   = meowdown_primary_category( $post );
 	$glyph = $cat ? mb_substr( $cat->name, 0, 1 ) : mb_substr( get_the_title( $post ), 0, 1 );
 	$glyph = htmlspecialchars( $glyph ? $glyph : '#', ENT_QUOTES | ENT_XML1, 'UTF-8' );
 	list( $w, $h ) = $wide ? array( 1600, 686 ) : array( 800, 500 );
@@ -97,10 +97,10 @@ function miaowo_generated_cover( $post, $wide = false ) {
 /**
  * 头像：默认昵称首字母头像（不请求外部服务），可在设置里开启 Gravatar
  */
-function miaowo_avatar( $name, $email = '', $size = 36, $class = '' ) {
+function meowdown_avatar( $name, $email = '', $size = 36, $class = '' ) {
 	$name = trim( (string) $name );
-	if ( miaowo_opt( 'gravatar' ) && $email ) {
-		$base = trailingslashit( miaowo_opt( 'gravatar_url' ) );
+	if ( meowdown_opt( 'gravatar' ) && $email ) {
+		$base = trailingslashit( meowdown_opt( 'gravatar_url' ) );
 		$url  = $base . md5( strtolower( trim( $email ) ) ) . '?s=' . ( $size * 2 ) . '&d=identicon';
 		return sprintf( '<img class="avatar %s" src="%s" width="%d" height="%d" alt="" loading="lazy">', esc_attr( $class ), esc_url( $url ), $size, $size );
 	}
@@ -108,7 +108,7 @@ function miaowo_avatar( $name, $email = '', $size = 36, $class = '' ) {
 	return sprintf(
 		'<span class="avatar %s %s" style="width:%dpx;height:%dpx;font-size:%dpx" aria-hidden="true">%s</span>',
 		esc_attr( $class ),
-		esc_attr( miaowo_tone( $name ) ),
+		esc_attr( meowdown_tone( $name ) ),
 		$size,
 		$size,
 		(int) round( $size * 0.42 ),
@@ -117,17 +117,17 @@ function miaowo_avatar( $name, $email = '', $size = 36, $class = '' ) {
 }
 
 /** 博主头像（侧栏、文章署名） */
-function miaowo_owner_avatar( $size = 56, $class = '' ) {
-	$img = miaowo_opt( 'profile_avatar' );
+function meowdown_owner_avatar( $size = 56, $class = '' ) {
+	$img = meowdown_opt( 'profile_avatar' );
 	if ( $img ) {
-		return sprintf( '<img class="avatar %s" src="%s" width="%d" height="%d" alt="%s">', esc_attr( $class ), esc_url( $img ), $size, $size, esc_attr( miaowo_author_name() ) );
+		return sprintf( '<img class="avatar %s" src="%s" width="%d" height="%d" alt="%s">', esc_attr( $class ), esc_url( $img ), $size, $size, esc_attr( meowdown_author_name() ) );
 	}
-	return miaowo_avatar( miaowo_author_name(), '', $size, $class . ' owner' );
+	return meowdown_avatar( meowdown_author_name(), '', $size, $class . ' owner' );
 }
 
 /** 运行天数 */
-function miaowo_running_days() {
-	$since = miaowo_opt( 'since' );
+function meowdown_running_days() {
+	$since = meowdown_opt( 'since' );
 	if ( ! $since ) {
 		// 未设置时取最早一篇文章的日期
 		$first = get_posts( array( 'numberposts' => 1, 'order' => 'ASC', 'orderby' => 'date', 'fields' => 'ids' ) );
@@ -138,14 +138,14 @@ function miaowo_running_days() {
 }
 
 /** 欢迎区标题：换行 → <br>，{name} → 渐变站点名 */
-function miaowo_hero_title() {
-	$title = esc_html( miaowo_opt( 'hero_title' ) );
+function meowdown_hero_title() {
+	$title = esc_html( meowdown_opt( 'hero_title' ) );
 	$title = str_replace( '{name}', '<span class="grad">' . esc_html( get_bloginfo( 'name' ) ) . '</span>', $title );
 	return nl2br( $title, false );
 }
 
 /** 分页 */
-function miaowo_pagination() {
+function meowdown_pagination() {
 	$links = paginate_links( array(
 		'type'      => 'array',
 		'mid_size'  => 1,
@@ -163,30 +163,30 @@ function miaowo_pagination() {
 }
 
 /** 社交链接 */
-function miaowo_social_links() {
+function meowdown_social_links() {
 	$items = array(
-		'github' => array( miaowo_opt( 'social_github' ), 'GitHub' ),
-		'gitee'  => array( miaowo_opt( 'social_gitee' ), 'Gitee' ),
-		'bili'   => array( miaowo_opt( 'social_bili' ), 'Bilibili' ),
-		'mail'   => array( miaowo_opt( 'social_email' ) ? 'mailto:' . antispambot( miaowo_opt( 'social_email' ) ) : '', '邮箱' ),
-		'rss'    => array( miaowo_opt( 'social_rss' ) ? get_feed_link() : '', 'RSS' ),
+		'github' => array( meowdown_opt( 'social_github' ), 'GitHub' ),
+		'gitee'  => array( meowdown_opt( 'social_gitee' ), 'Gitee' ),
+		'bili'   => array( meowdown_opt( 'social_bili' ), 'Bilibili' ),
+		'mail'   => array( meowdown_opt( 'social_email' ) ? 'mailto:' . antispambot( meowdown_opt( 'social_email' ) ) : '', '邮箱' ),
+		'rss'    => array( meowdown_opt( 'social_rss' ) ? get_feed_link() : '', 'RSS' ),
 	);
 	$out = '';
 	foreach ( $items as $icon => $item ) {
 		if ( $item[0] ) {
-			$out .= sprintf( '<a href="%1$s" aria-label="%2$s" title="%2$s" target="_blank" rel="noopener">%3$s</a>', esc_url( $item[0], array( 'http', 'https', 'mailto' ) ), esc_attr( $item[1] ), miaowo_icon( $icon ) );
+			$out .= sprintf( '<a href="%1$s" aria-label="%2$s" title="%2$s" target="_blank" rel="noopener">%3$s</a>', esc_url( $item[0], array( 'http', 'https', 'mailto' ) ), esc_attr( $item[1] ), meowdown_icon( $icon ) );
 		}
 	}
 	return $out ? '<div class="social">' . $out . '</div>' : '';
 }
 
 /** 文章发布日期（列表用） */
-function miaowo_date( $post = null ) {
+function meowdown_date( $post = null ) {
 	return get_the_date( 'Y-m-d', $post );
 }
 
 /** 数字缩写 1.2k */
-function miaowo_num( $n ) {
+function meowdown_num( $n ) {
 	$n = (int) $n;
 	return $n >= 10000 ? round( $n / 1000, 1 ) . 'k' : number_format( $n );
 }

@@ -3,7 +3,7 @@
  * 形象：默认内置原创 SVG 小猫；在「外观 → 自定义 → 网页宠物」上传图片即可替换（朝右绘制）
  */
 ;(() => {
-  const CFG = window.MIAOWO_PET || {}
+  const CFG = window.MEOWDOWN_PET || {}
   const NAME = CFG.name || '小猫'
   const SKIN = CFG.skin || {}
   const useImages = Boolean(SKIN.idle || SKIN.walk || SKIN.sleep || SKIN.drag)
@@ -284,7 +284,7 @@
   })
 
   // ── 显示 / 收起，记住选择 ──
-  const KEY = 'miaowo-pet-hidden'
+  const KEY = 'meowdown-pet-hidden'
   const sync = () => {
     el.hidden = localStorage.getItem(KEY) === '1'
     document.querySelectorAll('[data-pet-toggle]').forEach((b) => (b.textContent = (el.hidden ? '召唤' : '收起') + NAME))

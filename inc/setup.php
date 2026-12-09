@@ -8,7 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 add_action( 'after_setup_theme', function () {
-	load_theme_textdomain( 'miaowo', MIAOWO_DIR . '/languages' );
+	load_theme_textdomain( 'meowdown', MEOWDOWN_DIR . '/languages' );
 
 	add_theme_support( 'title-tag' );
 	add_theme_support( 'post-thumbnails' );
@@ -18,8 +18,8 @@ add_action( 'after_setup_theme', function () {
 	add_theme_support( 'responsive-embeds' );
 	add_theme_support( 'editor-styles' );
 
-	add_image_size( 'miaowo-card', 640, 400, true );
-	add_image_size( 'miaowo-banner', 1600, 686, true );
+	add_image_size( 'meowdown-card', 640, 400, true );
+	add_image_size( 'meowdown-banner', 1600, 686, true );
 
 	register_nav_menus( array(
 		'primary' => '顶栏导航',
@@ -83,31 +83,31 @@ add_filter( 'excerpt_more', function () {
  * 资源加载
  */
 add_action( 'wp_enqueue_scripts', function () {
-	wp_enqueue_style( 'miaowo', MIAOWO_URI . '/assets/css/main.css', array(), MIAOWO_VERSION );
+	wp_enqueue_style( 'meowdown', MEOWDOWN_URI . '/assets/css/main.css', array(), MEOWDOWN_VERSION );
 
-	wp_enqueue_script( 'miaowo', MIAOWO_URI . '/assets/js/main.js', array(), MIAOWO_VERSION, true );
-	wp_localize_script( 'miaowo', 'MIAOWO', array(
+	wp_enqueue_script( 'meowdown', MEOWDOWN_URI . '/assets/js/main.js', array(), MEOWDOWN_VERSION, true );
+	wp_localize_script( 'meowdown', 'MEOWDOWN', array(
 		'ajax'       => admin_url( 'admin-ajax.php' ),
-		'nonce'      => wp_create_nonce( 'miaowo' ),
-		'mermaidUrl' => MIAOWO_URI . '/assets/js/vendor/mermaid.min.js',
+		'nonce'      => wp_create_nonce( 'meowdown' ),
+		'mermaidUrl' => MEOWDOWN_URI . '/assets/js/vendor/mermaid.min.js',
 	) );
 
 	if ( is_singular() && comments_open() && get_option( 'thread_comments' ) ) {
 		wp_enqueue_script( 'comment-reply' );
 	}
 
-	if ( miaowo_opt( 'pet_enable' ) ) {
-		wp_enqueue_script( 'miaowo-pet', MIAOWO_URI . '/assets/js/pet.js', array(), MIAOWO_VERSION, true );
-		$lines = array_values( array_filter( array_map( 'trim', explode( "\n", (string) miaowo_opt( 'pet_lines' ) ) ) ) );
-		wp_localize_script( 'miaowo-pet', 'MIAOWO_PET', array(
-			'name'  => miaowo_opt( 'pet_name' ),
+	if ( meowdown_opt( 'pet_enable' ) ) {
+		wp_enqueue_script( 'meowdown-pet', MEOWDOWN_URI . '/assets/js/pet.js', array(), MEOWDOWN_VERSION, true );
+		$lines = array_values( array_filter( array_map( 'trim', explode( "\n", (string) meowdown_opt( 'pet_lines' ) ) ) ) );
+		wp_localize_script( 'meowdown-pet', 'MEOWDOWN_PET', array(
+			'name'  => meowdown_opt( 'pet_name' ),
 			'lines' => $lines,
-			'size'  => (int) miaowo_opt( 'pet_size' ),
+			'size'  => (int) meowdown_opt( 'pet_size' ),
 			'skin'  => array(
-				'idle'  => miaowo_opt( 'pet_skin_idle' ),
-				'walk'  => miaowo_opt( 'pet_skin_walk' ),
-				'sleep' => miaowo_opt( 'pet_skin_sleep' ),
-				'drag'  => miaowo_opt( 'pet_skin_drag' ),
+				'idle'  => meowdown_opt( 'pet_skin_idle' ),
+				'walk'  => meowdown_opt( 'pet_skin_walk' ),
+				'sleep' => meowdown_opt( 'pet_skin_sleep' ),
+				'drag'  => meowdown_opt( 'pet_skin_drag' ),
 			),
 		) );
 	}
@@ -117,9 +117,9 @@ add_action( 'wp_enqueue_scripts', function () {
  * 首屏前确定明暗主题，避免闪烁
  */
 add_action( 'wp_head', function () {
-	$default = miaowo_opt( 'color_scheme' );
+	$default = meowdown_opt( 'color_scheme' );
 	?>
-	<script>(function(){try{var s=localStorage.getItem('miaowo-theme');var d=<?php echo wp_json_encode( $default ); ?>;var t=s||(d==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):d);document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+	<script>(function(){try{var s=localStorage.getItem('meowdown-theme');var d=<?php echo wp_json_encode( $default ); ?>;var t=s||(d==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):d);document.documentElement.dataset.theme=t;}catch(e){}})();</script>
 	<meta name="theme-color" content="#faf8f9" media="(prefers-color-scheme: light)">
 	<meta name="theme-color" content="#16131a" media="(prefers-color-scheme: dark)">
 	<?php

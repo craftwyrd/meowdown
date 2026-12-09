@@ -1,8 +1,8 @@
-/* Miaowo 主题脚本：明暗切换、导航、代码块增强、目录、点赞、图片查看 */
+/* Meowdown 主题脚本：明暗切换、导航、代码块增强、目录、点赞、图片查看 */
 ;(() => {
   const $ = (s, root = document) => root.querySelector(s)
   const $$ = (s, root = document) => Array.from(root.querySelectorAll(s))
-  const CFG = window.MIAOWO || {}
+  const CFG = window.MEOWDOWN || {}
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
 
   /* ───────── 明暗主题 ───────── */
@@ -12,7 +12,7 @@
     const next = root.dataset.theme === 'dark' ? 'light' : 'dark'
     root.dataset.theme = next
     try {
-      localStorage.setItem('miaowo-theme', next)
+      localStorage.setItem('meowdown-theme', next)
     } catch (err) {
       /* 隐私模式下忽略 */
     }
@@ -182,7 +182,7 @@
         mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: root.dataset.theme === 'dark' ? 'dark' : 'default', fontFamily: 'inherit' })
         return mermaid.run({ nodes })
       })
-      .catch((err) => console.warn('[miaowo] mermaid 渲染失败', err))
+      .catch((err) => console.warn('[meowdown] mermaid 渲染失败', err))
   }
 
   /* ───────── 代码块增强 ───────── */
@@ -314,7 +314,7 @@
   const likeBtn = $('[data-like]')
   if (likeBtn && CFG.ajax) {
     const id = likeBtn.dataset.like
-    const KEY = 'miaowo-liked'
+    const KEY = 'meowdown-liked'
     const read = () => {
       try {
         return JSON.parse(localStorage.getItem(KEY) || '[]')
@@ -336,7 +336,7 @@
       likeBtn.disabled = true
       try {
         const body = new FormData()
-        body.append('action', 'miaowo_like')
+        body.append('action', 'meowdown_like')
         body.append('nonce', CFG.nonce)
         body.append('id', id)
         if (liked) body.append('undo', '1')
@@ -352,7 +352,7 @@
           likeBtn.classList.add('pop')
         }
       } catch (err) {
-        console.warn('[miaowo] 点赞失败', err)
+        console.warn('[meowdown] 点赞失败', err)
       } finally {
         likeBtn.disabled = false
       }

@@ -32,7 +32,7 @@ $cats = get_terms( array( 'taxonomy' => 'link_category', 'hide_empty' => true ) 
 							<?php if ( $link->link_image ) : ?>
 								<img class="avatar" src="<?php echo esc_url( $link->link_image ); ?>" width="44" height="44" alt="" loading="lazy">
 							<?php else : ?>
-								<?php echo miaowo_avatar( $link->link_name, '', 44 ); // phpcs:ignore ?>
+								<?php echo meowdown_avatar( $link->link_name, '', 44 ); // phpcs:ignore ?>
 							<?php endif; ?>
 							<span><b><?php echo esc_html( $link->link_name ); ?></b><small><?php echo esc_html( $link->link_description ? $link->link_description : wp_parse_url( $link->link_url, PHP_URL_HOST ) ); ?></small></span>
 						</a>

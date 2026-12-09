@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * 顶栏导航；未设置菜单时显示「首页 + 页面」
  */
-function miaowo_primary_menu() {
+function meowdown_primary_menu() {
 	if ( has_nav_menu( 'primary' ) ) {
 		wp_nav_menu( array(
 			'theme_location' => 'primary',
@@ -30,7 +30,7 @@ function miaowo_primary_menu() {
  * 「站点跳板」菜单的条目
  * 菜单项的 CSS 类里写 icon-video 等选择图标，描述作为副标题
  */
-function miaowo_portal_items() {
+function meowdown_portal_items() {
 	$locations = get_nav_menu_locations();
 	if ( empty( $locations['portal'] ) ) {
 		return array();
@@ -56,7 +56,7 @@ function miaowo_portal_items() {
 			'url'    => $item->url,
 			'desc'   => $item->description ? $item->description : (string) $host,
 			'icon'   => $icon,
-			'tone'   => miaowo_tone( $item->title ),
+			'tone'   => meowdown_tone( $item->title ),
 			'target' => $item->target ? $item->target : ( $host && home_url() && false === strpos( home_url(), $host ) ? '_blank' : '' ),
 		);
 	}
@@ -64,12 +64,12 @@ function miaowo_portal_items() {
 }
 
 /** 顶栏跳板：前 N 个直接显示，其余收进下拉 */
-function miaowo_portal_nav() {
-	$items = miaowo_portal_items();
+function meowdown_portal_nav() {
+	$items = meowdown_portal_items();
 	if ( ! $items ) {
 		return;
 	}
-	$inline = array_slice( $items, 0, (int) miaowo_opt( 'portal_inline' ) );
+	$inline = array_slice( $items, 0, (int) meowdown_opt( 'portal_inline' ) );
 	$rest   = array_slice( $items, count( $inline ) );
 
 	echo '<span class="sep" aria-hidden="true"></span>';
@@ -79,35 +79,35 @@ function miaowo_portal_nav() {
 			esc_url( $item['url'] ),
 			$item['target'] ? ' target="' . esc_attr( $item['target'] ) . '" rel="noopener"' : '',
 			esc_html( $item['title'] ),
-			miaowo_icon( 'ext', 11, 'ext' )
+			meowdown_icon( 'ext', 11, 'ext' )
 		);
 	}
 	if ( $rest ) {
-		echo '<span class="more"><button class="portal" type="button" aria-haspopup="true" aria-expanded="false" data-more>站点' . miaowo_icon( 'chevron', 12 ) . '</button><span class="more-menu" role="menu">'; // phpcs:ignore
+		echo '<span class="more"><button class="portal" type="button" aria-haspopup="true" aria-expanded="false" data-more>站点' . meowdown_icon( 'chevron', 12 ) . '</button><span class="more-menu" role="menu">'; // phpcs:ignore
 		foreach ( $rest as $item ) {
-			miaowo_portal_link( $item, 'menuitem' );
+			meowdown_portal_link( $item, 'menuitem' );
 		}
 		echo '</span></span>';
 	}
 }
 
 /** 单个站点条目（下拉菜单、侧栏共用） */
-function miaowo_portal_link( $item, $role = '' ) {
+function meowdown_portal_link( $item, $role = '' ) {
 	printf(
 		'<a class="site" href="%s"%s%s><span class="ico %s">%s</span><span class="site-text"><b>%s</b><small>%s</small></span><span class="state">%s</span></a>',
 		esc_url( $item['url'] ),
 		$item['target'] ? ' target="' . esc_attr( $item['target'] ) . '" rel="noopener"' : '',
 		$role ? ' role="' . esc_attr( $role ) . '"' : '',
 		esc_attr( $item['tone'] ),
-		miaowo_icon( $item['icon'], 17 ),
+		meowdown_icon( $item['icon'], 17 ),
 		esc_html( $item['title'] ),
 		esc_html( $item['desc'] ),
-		miaowo_icon( 'ext', 12 )
+		meowdown_icon( 'ext', 12 )
 	);
 }
 
 /** 页脚链接 */
-function miaowo_footer_menu() {
+function meowdown_footer_menu() {
 	if ( has_nav_menu( 'footer' ) ) {
 		wp_nav_menu( array(
 			'theme_location' => 'footer',

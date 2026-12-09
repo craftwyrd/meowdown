@@ -10,12 +10,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * 单条评论（wp_list_comments 回调，结束标签由 WordPress 输出）
  */
-function miaowo_comment( $comment, $args, $depth ) {
+function meowdown_comment( $comment, $args, $depth ) {
 	$is_owner = $comment->user_id && (int) $comment->user_id === (int) get_post_field( 'post_author', $comment->comment_post_ID );
 	$classes  = 'cmt' . ( $comment->comment_parent ? ' child' : '' );
 	?>
 	<li id="comment-<?php comment_ID(); ?>" <?php comment_class( $classes, $comment ); ?>>
-		<?php echo miaowo_avatar( $comment->comment_author, $comment->comment_author_email, $depth > 1 ? 30 : 38 ); // phpcs:ignore ?>
+		<?php echo meowdown_avatar( $comment->comment_author, $comment->comment_author_email, $depth > 1 ? 30 : 38 ); // phpcs:ignore ?>
 		<div class="cmt-body">
 			<div class="who">
 				<b><?php echo get_comment_author_link( $comment ); // phpcs:ignore ?></b>
@@ -67,7 +67,7 @@ add_filter( 'comment_form_fields', function ( $fields ) {
 	return $fields;
 } );
 
-function miaowo_comment_form() {
+function meowdown_comment_form() {
 	comment_form( array(
 		'title_reply'          => '',
 		'title_reply_before'   => '',

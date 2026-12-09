@@ -1,6 +1,10 @@
-# Miaowo
+# Meowdown
 
 柔和技术风的 WordPress 个人博客主题：暖灰白底 + 玫瑰粉点缀，支持暗色模式。
+
+![预览](screenshot.png)
+
+**在线预览**：（待补充）
 
 - 不依赖任何第三方 CDN；默认头像为昵称首字母，不请求 Gravatar（可在设置里开启并指定镜像）
 - 去掉了 WordPress 自带的 emoji CDN 脚本
@@ -16,11 +20,11 @@
 
 ## 安装
 
-把整个目录放到 `wp-content/themes/miaowo`（目录名随意），在后台「外观 → 主题」启用。`docs/` 是开发资料，部署时可以不带。
+把整个目录放到 `wp-content/themes/meowdown`（目录名随意），在后台「外观 → 主题」启用。`docs/` 是开发资料，部署时可以不带。
 
 ## 配置
 
-所有设置都在「外观 → 自定义 → Miaowo 主题设置」。
+所有设置都在「外观 → 自定义 → Meowdown 主题设置」。
 
 ### 菜单（外观 → 菜单）
 
@@ -66,3 +70,10 @@ assets/js/pet.js       网页宠物
 assets/js/vendor/      Mermaid（MIT）
 docs/                  设计预览等资料
 ```
+
+## 许可证
+
+主题代码以 [GPL-2.0-or-later](LICENSE) 发布。第三方组件：
+
+- `assets/js/vendor/mermaid.min.js`：Mermaid，MIT 协议，见同目录 `MERMAID-LICENSE.txt`
+- `docs/previews/cute-redesign/fonts/zcool-kuaile`：站酷快乐体，SIL OFL 1.1 协议（仅设计预览使用，主题本身不加载）

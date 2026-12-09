@@ -7,12 +7,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 ?>
 <aside class="side">
-	<?php if ( miaowo_opt( 'side_profile' ) ) : ?>
+	<?php if ( meowdown_opt( 'side_profile' ) ) : ?>
 		<?php get_template_part( 'template-parts/profile' ); ?>
 	<?php endif; ?>
 
 	<?php
-	$sites = miaowo_opt( 'side_sites' ) ? miaowo_portal_items() : array();
+	$sites = meowdown_opt( 'side_sites' ) ? meowdown_portal_items() : array();
 	if ( $sites ) :
 		?>
 		<section class="card widget">
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<div class="site-list">
 				<?php
 				foreach ( $sites as $site ) {
-					miaowo_portal_link( $site );
+					meowdown_portal_link( $site );
 				}
 				?>
 			</div>
@@ -28,7 +28,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<?php endif; ?>
 
 	<?php
-	$tags = miaowo_opt( 'side_tags' ) ? get_tags( array( 'orderby' => 'count', 'order' => 'DESC', 'number' => 24 ) ) : array();
+	$tags = meowdown_opt( 'side_tags' ) ? get_tags( array( 'orderby' => 'count', 'order' => 'DESC', 'number' => 24 ) ) : array();
 	if ( $tags ) :
 		?>
 		<section class="card widget">
@@ -41,7 +41,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		</section>
 	<?php endif; ?>
 
-	<?php if ( miaowo_opt( 'side_archive' ) ) : ?>
+	<?php if ( meowdown_opt( 'side_archive' ) ) : ?>
 		<?php
 		$months = wp_get_archives( array( 'type' => 'monthly', 'limit' => 6, 'format' => 'custom', 'show_post_count' => true, 'echo' => false, 'before' => '<li>', 'after' => '</li>' ) );
 		if ( $months ) :

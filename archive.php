@@ -36,7 +36,7 @@ get_header();
 					}
 					?>
 				</div>
-				<?php miaowo_pagination(); ?>
+				<?php meowdown_pagination(); ?>
 			<?php else : ?>
 				<?php get_template_part( 'template-parts/empty' ); ?>
 			<?php endif; ?>

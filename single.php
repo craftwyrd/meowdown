@@ -7,7 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 get_header();
 the_post();
-$cat = miaowo_primary_category();
+$cat = meowdown_primary_category();
 ?>
 <main id="main" class="wrap">
 	<header class="article-head">
@@ -18,15 +18,15 @@ $cat = miaowo_primary_category();
 		</div>
 		<h1><?php the_title(); ?></h1>
 		<div class="byline">
-			<?php echo miaowo_owner_avatar( 26 ); // phpcs:ignore ?>
+			<?php echo meowdown_owner_avatar( 26 ); // phpcs:ignore ?>
 			<span><?php the_author(); ?></span><span class="dot"></span>
-			<time datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>"><?php echo esc_html( miaowo_date() ); ?></time><span class="dot"></span>
-			<span>阅读约 <?php echo (int) miaowo_reading_minutes(); ?> 分钟</span><span class="dot"></span>
-			<span><?php echo esc_html( miaowo_num( miaowo_views() ) ); ?> 次阅读</span>
+			<time datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>"><?php echo esc_html( meowdown_date() ); ?></time><span class="dot"></span>
+			<span>阅读约 <?php echo (int) meowdown_reading_minutes(); ?> 分钟</span><span class="dot"></span>
+			<span><?php echo esc_html( meowdown_num( meowdown_views() ) ); ?> 次阅读</span>
 			<?php if ( get_the_modified_date( 'Ymd' ) > get_the_date( 'Ymd' ) ) : ?>
 				<span class="dot"></span><span>更新于 <?php echo esc_html( get_the_modified_date( 'Y-m-d' ) ); ?></span>
 			<?php endif; ?>
-			<?php if ( $cat ) : ?><a class="chip <?php echo esc_attr( miaowo_tone( $cat->name ) ); ?>" href="<?php echo esc_url( get_category_link( $cat ) ); ?>"><?php echo esc_html( $cat->name ); ?></a><?php endif; ?>
+			<?php if ( $cat ) : ?><a class="chip <?php echo esc_attr( meowdown_tone( $cat->name ) ); ?>" href="<?php echo esc_url( get_category_link( $cat ) ); ?>"><?php echo esc_html( $cat->name ); ?></a><?php endif; ?>
 		</div>
 	</header>
 
@@ -34,7 +34,7 @@ $cat = miaowo_primary_category();
 		<section class="content">
 			<article <?php post_class( 'card article' ); ?>>
 				<div class="article-cover">
-					<img src="<?php echo esc_url( has_post_thumbnail() ? get_the_post_thumbnail_url( null, 'miaowo-banner' ) : miaowo_generated_cover( get_post(), true ), array( 'http', 'https', 'data' ) ); ?>" alt="">
+					<img src="<?php echo esc_url( has_post_thumbnail() ? get_the_post_thumbnail_url( null, 'meowdown-banner' ) : meowdown_generated_cover( get_post(), true ), array( 'http', 'https', 'data' ) ); ?>" alt="">
 				</div>
 				<div class="prose" data-prose>
 					<?php
@@ -53,14 +53,14 @@ $cat = miaowo_primary_category();
 						}
 						?>
 					</div>
-					<?php if ( miaowo_opt( 'post_like' ) ) : ?>
+					<?php if ( meowdown_opt( 'post_like' ) ) : ?>
 						<button class="btn btn-outline like" type="button" data-like="<?php the_ID(); ?>" aria-label="点赞">
-							<?php echo miaowo_icon( 'heart', 16 ); // phpcs:ignore ?><span data-like-num><?php echo (int) miaowo_likes(); ?></span>
+							<?php echo meowdown_icon( 'heart', 16 ); // phpcs:ignore ?><span data-like-num><?php echo (int) meowdown_likes(); ?></span>
 						</button>
 					<?php endif; ?>
 				</div>
-				<?php if ( miaowo_opt( 'post_license' ) ) : ?>
-					<div class="license"><?php echo esc_html( miaowo_opt( 'post_license' ) ); ?></div>
+				<?php if ( meowdown_opt( 'post_license' ) ) : ?>
+					<div class="license"><?php echo esc_html( meowdown_opt( 'post_license' ) ); ?></div>
 				<?php endif; ?>
 			</article>
 
@@ -88,14 +88,14 @@ $cat = miaowo_primary_category();
 
 		<aside class="side">
 			<div class="side-sticky">
-				<?php if ( miaowo_opt( 'post_toc' ) ) : ?>
+				<?php if ( meowdown_opt( 'post_toc' ) ) : ?>
 					<nav class="card widget toc" data-toc hidden aria-label="文章目录">
 						<h4>目录</h4>
 						<ol></ol>
 						<div class="progress"><i data-progress></i></div>
 					</nav>
 				<?php endif; ?>
-				<?php if ( miaowo_opt( 'side_profile' ) ) : ?>
+				<?php if ( meowdown_opt( 'side_profile' ) ) : ?>
 					<?php get_template_part( 'template-parts/profile' ); ?>
 				<?php endif; ?>
 			</div>

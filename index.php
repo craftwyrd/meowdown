@@ -8,7 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 get_header();
 ?>
 <main id="main" class="wrap">
-	<?php if ( is_home() && ! is_paged() && miaowo_opt( 'hero_enable' ) ) : ?>
+	<?php if ( is_home() && ! is_paged() && meowdown_opt( 'hero_enable' ) ) : ?>
 		<?php get_template_part( 'template-parts/hero' ); ?>
 	<?php endif; ?>
 
@@ -38,7 +38,7 @@ get_header();
 					}
 					?>
 				</div>
-				<?php miaowo_pagination(); ?>
+				<?php meowdown_pagination(); ?>
 			<?php else : ?>
 				<?php get_template_part( 'template-parts/empty' ); ?>
 			<?php endif; ?>
