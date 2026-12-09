@@ -1,0 +1,59 @@
+<?php
+/**
+ * 侧栏（列表页）
+ */
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+?>
+<aside class="side">
+	<?php if ( miaowo_opt( 'side_profile' ) ) : ?>
+		<?php get_template_part( 'template-parts/profile' ); ?>
+	<?php endif; ?>
+
+	<?php
+	$sites = miaowo_opt( 'side_sites' ) ? miaowo_portal_items() : array();
+	if ( $sites ) :
+		?>
+		<section class="card widget">
+			<h4>我的站点</h4>
+			<div class="site-list">
+				<?php
+				foreach ( $sites as $site ) {
+					miaowo_portal_link( $site );
+				}
+				?>
+			</div>
+		</section>
+	<?php endif; ?>
+
+	<?php
+	$tags = miaowo_opt( 'side_tags' ) ? get_tags( array( 'orderby' => 'count', 'order' => 'DESC', 'number' => 24 ) ) : array();
+	if ( $tags ) :
+		?>
+		<section class="card widget">
+			<h4>标签</h4>
+			<div class="tags">
+				<?php foreach ( $tags as $tag ) : ?>
+					<a href="<?php echo esc_url( get_tag_link( $tag ) ); ?>"><?php echo esc_html( $tag->name ); ?><sup><?php echo (int) $tag->count; ?></sup></a>
+				<?php endforeach; ?>
+			</div>
+		</section>
+	<?php endif; ?>
+
+	<?php if ( miaowo_opt( 'side_archive' ) ) : ?>
+		<?php
+		$months = wp_get_archives( array( 'type' => 'monthly', 'limit' => 6, 'format' => 'custom', 'show_post_count' => true, 'echo' => false, 'before' => '<li>', 'after' => '</li>' ) );
+		if ( $months ) :
+			// 「2026年12月&nbsp;(4)」→ 名称 + 右侧数字
+			$months = preg_replace( '/<\/a>&nbsp;\((\d+)\)/', '</a><span>$1</span>', $months );
+			?>
+			<section class="card widget">
+				<h4>归档</h4>
+				<ul class="archive"><?php echo $months; // phpcs:ignore ?></ul>
+			</section>
+		<?php endif; ?>
+	<?php endif; ?>
+
+	<?php dynamic_sidebar( 'sidebar' ); ?>
+</aside>

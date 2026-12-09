@@ -1,0 +1,134 @@
+<?php
+/**
+ * 主题基础设置与资源加载
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+add_action( 'after_setup_theme', function () {
+	load_theme_textdomain( 'miaowo', MIAOWO_DIR . '/languages' );
+
+	add_theme_support( 'title-tag' );
+	add_theme_support( 'post-thumbnails' );
+	add_theme_support( 'automatic-feed-links' );
+	add_theme_support( 'html5', array( 'search-form', 'comment-form', 'comment-list', 'gallery', 'caption', 'style', 'script' ) );
+	add_theme_support( 'custom-logo', array( 'height' => 64, 'width' => 64, 'flex-width' => true ) );
+	add_theme_support( 'responsive-embeds' );
+	add_theme_support( 'editor-styles' );
+
+	add_image_size( 'miaowo-card', 640, 400, true );
+	add_image_size( 'miaowo-banner', 1600, 686, true );
+
+	register_nav_menus( array(
+		'primary' => '顶栏导航',
+		'portal'  => '站点跳板（顶栏右侧 + 侧栏「我的站点」）',
+		'footer'  => '页脚链接',
+	) );
+} );
+
+// 内容宽度（嵌入内容用）
+add_action( 'after_setup_theme', function () {
+	$GLOBALS['content_width'] = 760;
+}, 0 );
+
+add_action( 'widgets_init', function () {
+	register_sidebar( array(
+		'name'          => '侧栏（附加小工具）',
+		'id'            => 'sidebar',
+		'description'   => '显示在内置侧栏卡片之后',
+		'before_widget' => '<section id="%1$s" class="card widget %2$s">',
+		'after_widget'  => '</section>',
+		'before_title'  => '<h4 class="widget-title">',
+		'after_title'   => '</h4>',
+	) );
+} );
+
+/**
+ * 去掉会请求第三方域名的 WordPress 默认行为（emoji 走 s.w.org CDN）
+ */
+add_action( 'init', function () {
+	remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
+	remove_action( 'admin_print_scripts', 'print_emoji_detection_script' );
+	remove_action( 'wp_print_styles', 'print_emoji_styles' );
+	remove_action( 'admin_print_styles', 'print_emoji_styles' );
+	remove_filter( 'the_content_feed', 'wp_staticize_emoji' );
+	remove_filter( 'comment_text_rss', 'wp_staticize_emoji' );
+	remove_filter( 'wp_mail', 'wp_staticize_emoji_for_email' );
+	add_filter( 'emoji_svg_url', '__return_false' );
+} );
+add_filter( 'wp_resource_hints', function ( $urls, $relation ) {
+	if ( 'dns-prefetch' === $relation ) {
+		$urls = array_filter( $urls, function ( $url ) {
+			$url = is_array( $url ) ? ( $url['href'] ?? '' ) : $url;
+			return false === strpos( $url, 's.w.org' );
+		} );
+	}
+	return $urls;
+}, 10, 2 );
+
+// 启用「链接」管理，友链页面模板用它
+add_filter( 'pre_option_link_manager_enabled', '__return_true' );
+
+// 摘要
+add_filter( 'excerpt_length', function () {
+	return 120;
+} );
+add_filter( 'excerpt_more', function () {
+	return '…';
+} );
+
+/**
+ * 资源加载
+ */
+add_action( 'wp_enqueue_scripts', function () {
+	wp_enqueue_style( 'miaowo', MIAOWO_URI . '/assets/css/main.css', array(), MIAOWO_VERSION );
+
+	wp_enqueue_script( 'miaowo', MIAOWO_URI . '/assets/js/main.js', array(), MIAOWO_VERSION, true );
+	wp_localize_script( 'miaowo', 'MIAOWO', array(
+		'ajax'       => admin_url( 'admin-ajax.php' ),
+		'nonce'      => wp_create_nonce( 'miaowo' ),
+		'mermaidUrl' => MIAOWO_URI . '/assets/js/vendor/mermaid.min.js',
+	) );
+
+	if ( is_singular() && comments_open() && get_option( 'thread_comments' ) ) {
+		wp_enqueue_script( 'comment-reply' );
+	}
+
+	if ( miaowo_opt( 'pet_enable' ) ) {
+		wp_enqueue_script( 'miaowo-pet', MIAOWO_URI . '/assets/js/pet.js', array(), MIAOWO_VERSION, true );
+		$lines = array_values( array_filter( array_map( 'trim', explode( "\n", (string) miaowo_opt( 'pet_lines' ) ) ) ) );
+		wp_localize_script( 'miaowo-pet', 'MIAOWO_PET', array(
+			'name'  => miaowo_opt( 'pet_name' ),
+			'lines' => $lines,
+			'size'  => (int) miaowo_opt( 'pet_size' ),
+			'skin'  => array(
+				'idle'  => miaowo_opt( 'pet_skin_idle' ),
+				'walk'  => miaowo_opt( 'pet_skin_walk' ),
+				'sleep' => miaowo_opt( 'pet_skin_sleep' ),
+				'drag'  => miaowo_opt( 'pet_skin_drag' ),
+			),
+		) );
+	}
+} );
+
+/**
+ * 首屏前确定明暗主题，避免闪烁
+ */
+add_action( 'wp_head', function () {
+	$default = miaowo_opt( 'color_scheme' );
+	?>
+	<script>(function(){try{var s=localStorage.getItem('miaowo-theme');var d=<?php echo wp_json_encode( $default ); ?>;var t=s||(d==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):d);document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+	<meta name="theme-color" content="#faf8f9" media="(prefers-color-scheme: light)">
+	<meta name="theme-color" content="#16131a" media="(prefers-color-scheme: dark)">
+	<?php
+	if ( ! has_site_icon() ) {
+		echo '<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\'%3E%3Cpath fill=\'%23D9548C\' d=\'M12 21s-7.5-4.6-9.6-9.2C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.6 1.2 5.4 3.2 1.8-2 3.3-3.2 5.4-3.2 3.6 0 5.7 3.8 4.2 7.3C19.5 16.4 12 21 12 21z\'/%3E%3C/svg%3E">' . "\n";
+	}
+}, 1 );
+
+// 编辑器里使用和前台一致的正文样式
+add_action( 'after_setup_theme', function () {
+	add_editor_style( 'assets/css/editor.css' );
+} );

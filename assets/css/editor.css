@@ -1,0 +1,8 @@
+/* 区块编辑器里的正文样式，尽量贴近前台 */
+body { font-family: 'Inter', 'PingFang SC', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif; font-size: 16px; line-height: 1.9; color: #4d4452; }
+h1, h2, h3, h4 { color: #2a2230; letter-spacing: -.01em; }
+a { color: #b8366f; }
+code { font-family: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace; font-size: .86em; padding: 2px 6px; border-radius: 6px; background: #fdeef4; color: #b8366f; }
+pre, pre.wp-block-code { padding: 14px 18px; border-radius: 12px; background: #1f1b24; color: #e8e1ec; font-family: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace; font-size: 13.5px; }
+pre code { background: none; padding: 0; color: inherit; }
+blockquote { margin: 20px 0; padding: 4px 18px; border-left: 3px solid #f6c9dc; color: #7d7280; }
