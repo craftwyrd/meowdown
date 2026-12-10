@@ -38,6 +38,12 @@ function meowdown_icon( $name, $size = 16, $class = '' ) {
 		'x'        => '<path d="M18 6 6 18M6 6l12 12"/>',
 		'link'     => '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
 		'arrow-up' => '<path d="M12 19V5M5 12l7-7 7 7"/>',
+		'bulb'     => '<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>',
+		'bang'     => '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5M12 16.5h.01"/>',
+		'octagon'  => '<path d="M7.9 2h8.2L22 7.9v8.2L16.1 22H7.9L2 16.1V7.9z"/><path d="M12 7.5v5M12 16.5h.01"/>',
+		'download' => '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
+		'lock'     => '<rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+		'unlock'   => '<rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 7.7-1.5"/>',
 	);
 	$body = $paths[ $name ] ?? $paths['globe'];
 	return sprintf(

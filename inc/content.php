@@ -84,27 +84,52 @@ function meowdown_heading_anchors( $content ) {
 add_filter( 'the_content', 'meowdown_heading_anchors', 30 );
 
 /**
- * GitHub 风格提示块
+ * 提示块的五种类型：类名、图标、默认标题。GitHub 风格提示块和「提示框」区块共用
+ */
+function meowdown_callout_types() {
+	return array(
+		'note'      => array( 'icon' => 'info', 'label' => '说明' ),
+		'tip'       => array( 'icon' => 'bulb', 'label' => '提示' ),
+		'important' => array( 'icon' => 'bang', 'label' => '重要' ),
+		'warn'      => array( 'icon' => 'warn', 'label' => '注意' ),
+		'caution'   => array( 'icon' => 'octagon', 'label' => '警告' ),
+	);
+}
+
+/**
+ * 输出一个提示块
+ *
+ * @param string $type  meowdown_callout_types() 里的键
+ * @param string $title 标题（已转义的 HTML），留空用默认标题
+ * @param string $body  正文 HTML
+ */
+function meowdown_callout_html( $type, $title, $body ) {
+	$types = meowdown_callout_types();
+	$type  = isset( $types[ $type ] ) ? $type : 'note';
+	return sprintf(
+		'<div class="callout %s">%s<b>%s</b><div>%s</div></div>',
+		esc_attr( $type ),
+		meowdown_icon( $types[ $type ]['icon'], 16 ),
+		'' !== trim( wp_strip_all_tags( $title ) ) ? $title : esc_html( $types[ $type ]['label'] ),
+		$body
+	);
+}
+
+/**
+ * GitHub 风格提示块：> [!NOTE] / [!TIP] / [!IMPORTANT] / [!WARNING] / [!CAUTION]
  */
 function meowdown_callouts( $content ) {
 	$map = array(
-		'NOTE'      => array( 'note', 'info', '说明' ),
-		'TIP'       => array( 'tip', 'info', '提示' ),
-		'IMPORTANT' => array( 'important', 'info', '重要' ),
-		'WARNING'   => array( 'warn', 'warn', '注意' ),
-		'CAUTION'   => array( 'caution', 'warn', '警告' ),
+		'NOTE'      => 'note',
+		'TIP'       => 'tip',
+		'IMPORTANT' => 'important',
+		'WARNING'   => 'warn',
+		'CAUTION'   => 'caution',
 	);
 	return preg_replace_callback(
 		'/<blockquote>\s*<p>\s*\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*(?:<br\s*\/?>)?\s*(.*?)<\/blockquote>/is',
 		function ( $m ) use ( $map ) {
-			list( $class, $icon, $label ) = $map[ strtoupper( $m[1] ) ];
-			return sprintf(
-				'<div class="callout %s">%s<b>%s</b><div><p>%s</div></div>',
-				$class,
-				meowdown_icon( $icon, 16 ),
-				$label,
-				$m[2]
-			);
+			return meowdown_callout_html( $map[ strtoupper( $m[1] ) ], '', '<p>' . $m[2] );
 		},
 		$content
 	);

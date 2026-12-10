@@ -83,9 +83,10 @@ add_filter( 'excerpt_more', function () {
  * 资源加载
  */
 add_action( 'wp_enqueue_scripts', function () {
-	wp_enqueue_style( 'meowdown', MEOWDOWN_URI . '/assets/css/main.css', array(), MEOWDOWN_VERSION );
+	wp_enqueue_style( 'meowdown', MEOWDOWN_URI . '/assets/css/main.css', array( 'meowdown-prose' ), MEOWDOWN_VERSION );
+	wp_enqueue_style( 'meowdown-content' );
 
-	wp_enqueue_script( 'meowdown', MEOWDOWN_URI . '/assets/js/main.js', array(), MEOWDOWN_VERSION, true );
+	wp_enqueue_script( 'meowdown', MEOWDOWN_URI . '/assets/js/main.js', array( 'meowdown-highlight' ), MEOWDOWN_VERSION, true );
 	wp_localize_script( 'meowdown', 'MEOWDOWN', array(
 		'ajax'       => admin_url( 'admin-ajax.php' ),
 		'nonce'      => wp_create_nonce( 'meowdown' ),

@@ -1,0 +1,48 @@
+/* ═════════════════════════════════════════════
+   正文排版（.prose）：前台文章页和后台 Markdown 编辑器预览共用
+   颜色变量前台来自 main.css，后台来自 md-editor.css
+   ═════════════════════════════════════════════ */
+
+.prose { font-size: 16px; line-height: 1.9; color: var(--ink-2); overflow-wrap: break-word; }
+.prose > :first-child { margin-top: 0; }
+.prose h1, .prose h2, .prose h3, .prose h4 { position: relative; color: var(--ink); letter-spacing: -.01em; line-height: 1.45; }
+.prose h1 { font-size: 26px; margin: 40px 0 16px; }
+.prose h2 { margin: 40px 0 14px; font-size: 22px; font-weight: 700; }
+.prose h3 { margin: 28px 0 10px; font-size: 18px; font-weight: 700; }
+.prose h4 { margin: 22px 0 8px; font-size: 16px; }
+.prose .anchor { position: absolute; left: -22px; color: var(--accent); opacity: 0; font-weight: 500; text-decoration: none !important; background: none !important; transition: opacity .15s; }
+.prose h1 .anchor, .prose h2 .anchor, .prose h3 .anchor { opacity: .35; }
+.prose h1:hover .anchor, .prose h2:hover .anchor, .prose h3:hover .anchor { opacity: 1; }
+.prose h1 { font-size: 24px; font-weight: 800; }
+.prose p { margin: 0 0 16px; }
+.prose p:empty { display: none; }
+.prose strong { color: var(--ink); }
+.prose a { color: var(--accent-ink); text-decoration: underline; text-decoration-color: var(--accent-line); text-underline-offset: 3px; text-decoration-thickness: 2px; }
+.prose a:hover { text-decoration-color: var(--accent); }
+.prose code:not(pre code) { font-family: var(--font-mono); font-size: .86em; padding: 2px 6px; border-radius: 6px; background: var(--accent-soft); color: var(--accent-ink); border: 1px solid var(--accent-line); overflow-wrap: anywhere; }
+.prose kbd { font-family: var(--font-mono); font-size: .82em; padding: 1px 6px; border-radius: 6px; border: 1px solid var(--line-strong); border-bottom-width: 2px; background: var(--paper); }
+.prose mark { background: var(--amber-soft); color: inherit; padding: 0 3px; border-radius: 3px; }
+.prose blockquote { margin: 20px 0; padding: 4px 18px; border-left: 3px solid var(--accent-line); color: var(--muted); }
+.prose blockquote p:last-child { margin-bottom: 0; }
+.prose ul, .prose ol { padding-left: 22px; margin: 0 0 16px; } .prose li { margin: 4px 0; } .prose li::marker { color: var(--accent); }
+.prose li > ul, .prose li > ol { margin: 4px 0; }
+.prose hr { border: 0; height: 1px; margin: 32px 0; background: var(--line); }
+.prose img { border-radius: 12px; display: block; margin: 0 auto; }
+.prose figure { margin: 24px 0; }
+.prose figcaption, .prose .wp-caption-text, .prose .wp-element-caption { margin-top: 8px; text-align: center; font-size: 13px; color: var(--faint); }
+.prose .wp-caption { max-width: 100%; }
+.prose .table-wrap { margin: 20px 0; overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+.prose table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.prose th, .prose td { padding: 10px 14px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.prose th { background: var(--bg-soft); color: var(--ink); font-weight: 600; white-space: nowrap; }
+.prose tr:last-child td { border-bottom: 0; }
+.prose iframe, .prose video { display: block; max-width: 100%; margin: 20px auto; border-radius: 12px; border: 0; }
+.prose .alignleft { float: left; margin: 4px 20px 12px 0; } .prose .alignright { float: right; margin: 4px 0 12px 20px; }
+.prose .aligncenter { margin-left: auto; margin-right: auto; }
+.prose details { margin: 16px 0; padding: 10px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-soft); }
+.prose summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+.page-links { margin-top: 20px; font-size: 14px; color: var(--muted); }
+
+/* 代码块基础样式；提示块、代码块外框（.codebox）等正文组件在 content.css，前台与编辑器预览共用 */
+.prose pre { margin: 20px 0; padding: 14px 18px; overflow: auto; border-radius: 12px; background: var(--code-bg); color: var(--code-ink); font-family: var(--font-mono); font-size: 13.5px; line-height: 1.75; tab-size: 4; }
+.prose pre code { font-family: inherit; font-size: inherit; background: none; padding: 0; border: 0; color: inherit; }

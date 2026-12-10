@@ -1,8 +1,37 @@
-/* 区块编辑器里的正文样式，尽量贴近前台 */
-body { font-family: 'Inter', 'PingFang SC', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif; font-size: 16px; line-height: 1.9; color: #4d4452; }
-h1, h2, h3, h4 { color: #2a2230; letter-spacing: -.01em; }
-a { color: #b8366f; }
-code { font-family: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace; font-size: .86em; padding: 2px 6px; border-radius: 6px; background: #fdeef4; color: #b8366f; }
-pre, pre.wp-block-code { padding: 14px 18px; border-radius: 12px; background: #1f1b24; color: #e8e1ec; font-family: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace; font-size: 13.5px; }
-pre code { background: none; padding: 0; color: inherit; }
-blockquote { margin: 20px 0; padding: 4px 18px; border-left: 3px solid #f6c9dc; color: #7d7280; }
+/* 区块编辑器里的正文样式，尽量贴近前台 .prose（WordPress 会自动给这里的选择器加 .editor-styles-wrapper 前缀） */
+body {
+  --bg: #faf8f9; --bg-soft: #f4f0f2; --paper: #fff; --line: #ece4e8; --line-strong: #dfd3d9;
+  --ink: #2a2230; --ink-2: #4d4452; --muted: #7d7280; --faint: #aaa0ad;
+  --accent: #d9548c; --accent-ink: #b8366f; --accent-soft: #fdeef4; --accent-line: #f6c9dc;
+  --lilac: #7c66c4; --lilac-soft: #f1edfb; --mint: #2f8f6b; --mint-soft: #e6f5ee;
+  --amber: #a77412; --amber-soft: #fdf4dc; --sky: #3b74b0; --sky-soft: #e8f1fb; --red: #d94a5f; --red-soft: #fdebee;
+  --code-bg: #1f1b24; --code-bar: #2a2430; --code-ink: #e8e1ec; --code-ln: #4f4757;
+  --shadow: 0 1px 2px rgb(42 34 48 / .04), 0 4px 16px rgb(42 34 48 / .05);
+  --shadow-lg: 0 2px 4px rgb(42 34 48 / .05), 0 12px 32px rgb(217 84 140 / .1);
+  --font-sans: 'Inter', 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', 'Cascadia Mono', Consolas, 'SFMono-Regular', Menlo, monospace;
+  font-family: var(--font-sans); font-size: 16px; line-height: 1.9; color: var(--ink-2);
+}
+h1, h2, h3, h4 { color: var(--ink); letter-spacing: -.01em; line-height: 1.45; }
+h1 { font-size: 24px; font-weight: 800; }
+h2 { font-size: 22px; font-weight: 700; }
+h3 { font-size: 18px; font-weight: 700; }
+h4 { font-size: 16px; }
+.editor-post-title, .wp-block-post-title { font-size: 30px; font-weight: 800; color: var(--ink); line-height: 1.35; }
+strong { color: var(--ink); }
+a { color: var(--accent-ink); text-decoration: underline; text-decoration-color: var(--accent-line); text-underline-offset: 3px; text-decoration-thickness: 2px; }
+code { font-family: var(--font-mono); font-size: .86em; padding: 2px 6px; border-radius: 6px; background: var(--accent-soft); color: var(--accent-ink); border: 1px solid var(--accent-line); }
+pre, pre.wp-block-code { padding: 14px 18px; border-radius: 12px; border: 0; background: var(--code-bg); color: var(--code-ink); font-family: var(--font-mono); font-size: 13.5px; line-height: 1.75; overflow: auto; }
+pre code, pre.wp-block-code code { background: none; border: 0; padding: 0; color: inherit; font-size: inherit; }
+kbd { font-family: var(--font-mono); font-size: .82em; padding: 1px 6px; border-radius: 6px; border: 1px solid var(--line-strong); border-bottom-width: 2px; background: var(--paper); }
+mark { background: var(--amber-soft); color: inherit; padding: 0 3px; border-radius: 3px; }
+blockquote, .wp-block-quote { margin: 20px 0; padding: 4px 18px; border-left: 3px solid var(--accent-line); color: var(--muted); }
+ul, ol { padding-left: 22px; } li { margin: 4px 0; } li::marker { color: var(--accent); }
+hr, .wp-block-separator { border: 0; height: 1px; margin: 32px 0; background: var(--line); }
+img { border-radius: 12px; }
+figcaption, .wp-element-caption { text-align: center; font-size: 13px; color: var(--faint); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { padding: 10px 14px; border: 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--bg-soft); color: var(--ink); font-weight: 600; }
+details { margin: 16px 0; padding: 10px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-soft); }
+summary { cursor: pointer; font-weight: 600; color: var(--ink); }

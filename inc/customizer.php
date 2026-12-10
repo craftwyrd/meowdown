@@ -61,6 +61,10 @@ function meowdown_defaults() {
 		'pet_skin_walk'  => '',
 		'pet_skin_sleep' => '',
 		'pet_skin_drag'  => '',
+		// 后台与登录
+		'login_style'    => true,
+		'login_bg'       => '',
+		'admin_scheme'   => true,
 	);
 }
 
@@ -88,6 +92,7 @@ add_action( 'customize_register', function ( WP_Customize_Manager $wp ) {
 		'meowdown_post'    => '文章与评论',
 		'meowdown_footer'  => '页脚与备案',
 		'meowdown_pet'     => '网页宠物',
+		'meowdown_admin'   => '后台与登录',
 	);
 	foreach ( $sections as $id => $title ) {
 		$wp->add_section( $id, array( 'title' => $title, 'panel' => 'meowdown' ) );
@@ -191,6 +196,11 @@ add_action( 'customize_register', function ( WP_Customize_Manager $wp ) {
 	$add( 'pet_skin_walk', 'meowdown_pet', '自定义形象：走路', 'image' );
 	$add( 'pet_skin_sleep', 'meowdown_pet', '自定义形象：睡觉', 'image' );
 	$add( 'pet_skin_drag', 'meowdown_pet', '自定义形象：被拎起来', 'image' );
+
+	// 后台与登录
+	$add( 'login_style', 'meowdown_admin', '登录页使用主题样式', 'checkbox', array( 'description' => 'Logo 依次取：站点 Logo → 博主头像 → 站点图标 → 内置爱心' ) );
+	$add( 'login_bg', 'meowdown_admin', '登录页背景图', 'image', array( 'description' => '留空为主题的点阵底纹' ) );
+	$add( 'admin_scheme', 'meowdown_admin', '后台默认使用 Meowdown 配色', 'checkbox', array( 'description' => '对没有自己改过配色的用户生效；每个人也可以在「个人资料 → 管理界面配色方案」里单独选择' ) );
 } );
 
 function meowdown_sanitize_bool( $value ) {
