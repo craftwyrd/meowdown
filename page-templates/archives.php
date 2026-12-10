@@ -15,8 +15,8 @@ foreach ( $all as $p ) {
 }
 ?>
 <main id="main" class="wrap">
-	<header class="page-head card">
-		<div class="crumbs"><a href="<?php echo esc_url( home_url( '/' ) ); ?>">~</a><i>/</i><span>archives</span></div>
+	<header class="page-head">
+		<div class="crumbs"><a href="<?php echo esc_url( home_url( '/' ) ); ?>">首页</a><i>/</i><span>archives</span></div>
 		<h1><?php the_title(); ?></h1>
 		<span class="page-count mono"><?php echo count( $all ); ?> 篇</span>
 	</header>

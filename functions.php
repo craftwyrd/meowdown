@@ -7,7 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'MEOWDOWN_VERSION', '1.0.0' );
+define( 'MEOWDOWN_VERSION', '1.1.0' );
 define( 'MEOWDOWN_DIR', get_template_directory() );
 define( 'MEOWDOWN_URI', get_template_directory_uri() );
 

@@ -68,6 +68,17 @@ add_filter( 'wp_resource_hints', function ( $urls, $relation ) {
 	return $urls;
 }, 10, 2 );
 
+// 前台不显示 WordPress 管理工具栏（登录后用顶栏的头像菜单代替）
+add_filter( 'show_admin_bar', function ( $show ) {
+	return ( ! is_admin() && meowdown_opt( 'hide_admin_bar' ) ) ? false : $show;
+} );
+
+// body 上标记是否有横幅，顶栏据此决定透明还是实色
+add_filter( 'body_class', function ( $classes ) {
+	$classes[] = meowdown_has_banner() ? 'has-banner' : 'no-banner';
+	return $classes;
+} );
+
 // 启用「链接」管理，友链页面模板用它
 add_filter( 'pre_option_link_manager_enabled', '__return_true' );
 
@@ -156,8 +167,8 @@ add_action( 'wp_head', function () {
 	$default = meowdown_opt( 'color_scheme' );
 	?>
 	<script>(function(){try{var s=localStorage.getItem('meowdown-theme');var d=<?php echo wp_json_encode( $default ); ?>;var t=s||(d==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):d);document.documentElement.dataset.theme=t;}catch(e){}})();</script>
-	<meta name="theme-color" content="#faf8f9" media="(prefers-color-scheme: light)">
-	<meta name="theme-color" content="#16131a" media="(prefers-color-scheme: dark)">
+	<meta name="theme-color" content="#f6f6f8" media="(prefers-color-scheme: light)">
+	<meta name="theme-color" content="#0e0e0e" media="(prefers-color-scheme: dark)">
 	<?php
 	if ( ! has_site_icon() ) {
 		echo '<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\'%3E%3Cpath fill=\'%23D9548C\' d=\'M12 21s-7.5-4.6-9.6-9.2C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.6 1.2 5.4 3.2 1.8-2 3.3-3.2 5.4-3.2 3.6 0 5.7 3.8 4.2 7.3C19.5 16.4 12 21 12 21z\'/%3E%3C/svg%3E">' . "\n";

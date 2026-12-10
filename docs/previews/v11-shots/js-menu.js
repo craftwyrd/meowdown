@@ -1,0 +1,1 @@
+document.querySelector('[data-menu-toggle]')?.click(); 'menu:' + !!document.querySelector('.me.open')

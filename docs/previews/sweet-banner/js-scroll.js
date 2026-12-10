@@ -1,0 +1,1 @@
+scrollTo(0, 560); document.getElementById('topbar').classList.toggle('scrolled', true); 'ok'

@@ -1,0 +1,1 @@
+document.documentElement.dataset.theme='dark'; scrollTo(0, 500); dispatchEvent(new Event('scroll')); 'ok'

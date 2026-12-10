@@ -12,7 +12,7 @@ $cats = get_terms( array( 'taxonomy' => 'link_category', 'hide_empty' => true ) 
 ?>
 <main id="main" class="wrap">
 	<header class="page-head card">
-		<div class="crumbs"><a href="<?php echo esc_url( home_url( '/' ) ); ?>">~</a><i>/</i><span>links</span></div>
+		<div class="crumbs"><a href="<?php echo esc_url( home_url( '/' ) ); ?>">首页</a><i>/</i><span>links</span></div>
 		<h1><?php the_title(); ?></h1>
 	</header>
 	<div class="layout">

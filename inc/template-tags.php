@@ -132,7 +132,6 @@ function meowdown_generated_cover( $post, $wide = false ) {
 		. "<circle cx='700' cy='60' r='210' fill='white' fill-opacity='.10'/><circle cx='40' cy='520' r='170' fill='white' fill-opacity='.08'/>"
 		. "<text font-family='{$font}' font-size='{$size}' font-weight='700' fill='white'>{$text}</text>"
 		. ( $tagline ? "<text x='64' y='446' font-family='Consolas,Menlo,monospace,{$font}' font-size='22' fill='white' fill-opacity='.8'>" . $esc( $tagline ) . '</text>' : '' )
-		. "<path transform='translate(700 412) scale(2.1)' fill='white' fill-opacity='.85' d='M12 21s-7.5-4.6-9.6-9.2C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.6 1.2 5.4 3.2 1.8-2 3.3-3.2 5.4-3.2 3.6 0 5.7 3.8 4.2 7.3C19.5 16.4 12 21 12 21z'/>"
 		. '</svg>';
 
 	return 'data:image/svg+xml,' . rawurlencode( $svg );
@@ -198,11 +197,77 @@ function meowdown_running_days() {
 	return $ts ? max( 1, (int) floor( ( time() - $ts ) / DAY_IN_SECONDS ) ) : 1;
 }
 
-/** 欢迎区标题：换行 → <br>，{name} → 渐变站点名 */
-function meowdown_hero_title() {
-	$title = esc_html( meowdown_opt( 'hero_title' ) );
-	$title = str_replace( '{name}', '<span class="grad">' . esc_html( get_bloginfo( 'name' ) ) . '</span>', $title );
-	return nl2br( $title, false );
+/** 当前页面是否显示首页大图横幅 */
+function meowdown_has_banner() {
+	return is_home() && ! is_paged() && meowdown_opt( 'banner_enable' );
+}
+
+/**
+ * 横幅图片的内联样式：图片、缩放、位置
+ * 缩放 100 时用 cover 铺满；大于 100 时按宽度放大，配合位置把黑边、水印挪出画面
+ */
+function meowdown_banner_style() {
+	$img  = meowdown_opt( 'banner_image' );
+	$zoom = max( 100, (int) meowdown_opt( 'banner_zoom' ) );
+	$x    = min( 100, max( 0, (int) meowdown_opt( 'banner_pos_x' ) ) );
+	$y    = min( 100, max( 0, (int) meowdown_opt( 'banner_pos_y' ) ) );
+	$css  = sprintf( '--banner-size:%s;--banner-pos:%d%% %d%%;', $zoom > 100 ? $zoom . '% auto' : 'cover', $x, $y );
+	if ( $img ) {
+		$css .= sprintf( '--banner:url("%s");', esc_url( $img ) );
+	}
+	return $css;
+}
+
+/** 热门文章（按阅读数） */
+function meowdown_hot_posts( $number = 5 ) {
+	return get_posts( array(
+		'numberposts'         => $number,
+		'meta_key'            => 'meowdown_views', // phpcs:ignore WordPress.DB.SlowDBQuery
+		'orderby'             => 'meta_value_num',
+		'order'               => 'DESC',
+		'ignore_sticky_posts' => true,
+	) );
+}
+
+/**
+ * 登录后的头像菜单：代替前台的 WordPress 管理工具栏
+ */
+function meowdown_user_menu() {
+	if ( ! is_user_logged_in() ) {
+		return;
+	}
+	$user  = wp_get_current_user();
+	$items = array();
+	if ( current_user_can( 'edit_posts' ) ) {
+		$items[] = array( admin_url( 'post-new.php' ), '写文章', 0 );
+	}
+	if ( is_singular() && get_edit_post_link() ) {
+		$items[] = array( get_edit_post_link(), is_page() ? '编辑本页' : '编辑本文', 0 );
+	}
+	if ( current_user_can( 'moderate_comments' ) ) {
+		$items[] = array( admin_url( 'edit-comments.php' ), '评论', (int) wp_count_comments()->moderated );
+	}
+	if ( current_user_can( 'customize' ) ) {
+		$here    = ( is_ssl() ? 'https://' : 'http://' ) . ( isset( $_SERVER['HTTP_HOST'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_HOST'] ) ) : '' ) . ( isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '/' );
+		$items[] = array( add_query_arg( 'url', rawurlencode( $here ), admin_url( 'customize.php' ) ), '自定义', 0 );
+	}
+	$items[] = array( current_user_can( 'edit_posts' ) ? admin_url() : admin_url( 'profile.php' ), current_user_can( 'edit_posts' ) ? '后台' : '个人资料', 0 );
+	$items[] = array( wp_logout_url( home_url( '/' ) ), '退出登录', 0 );
+
+	$role = current_user_can( 'manage_options' ) ? '管理员' : ( current_user_can( 'edit_posts' ) ? '作者' : '已登录' );
+	?>
+	<div class="me" data-menu>
+		<button class="me-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="账号菜单" data-menu-toggle>
+			<?php echo meowdown_avatar( $user->display_name, $user->user_email, 30 ); // phpcs:ignore ?>
+		</button>
+		<div class="me-menu card" role="menu">
+			<div class="who"><b><?php echo esc_html( $user->display_name ); ?></b><?php echo esc_html( $role ); ?></div>
+			<?php foreach ( $items as list( $url, $label, $count ) ) : ?>
+				<a role="menuitem" href="<?php echo esc_url( $url ); ?>"><?php echo esc_html( $label ); ?><?php if ( $count ) : ?><em><?php echo (int) $count; ?></em><?php endif; ?></a>
+			<?php endforeach; ?>
+		</div>
+	</div>
+	<?php
 }
 
 /** 分页 */

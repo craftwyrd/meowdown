@@ -1,4 +1,4 @@
-/* Meowdown 主题脚本：明暗切换、导航、代码块增强、目录、点赞、图片查看 */
+/* Meowdown 主题脚本：明暗切换、顶栏、横幅标语、头像菜单、导航、代码块增强、目录、点赞、图片查看 */
 ;(() => {
   const $ = (s, root = document) => root.querySelector(s)
   const $$ = (s, root = document) => Array.from(root.querySelectorAll(s))
@@ -7,16 +7,63 @@
 
   /* ───────── 明暗主题 ───────── */
   const root = document.documentElement
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('[data-theme-toggle]')) return
-    const next = root.dataset.theme === 'dark' ? 'light' : 'dark'
+  const setTheme = (next) => {
     root.dataset.theme = next
     try {
       localStorage.setItem('meowdown-theme', next)
     } catch (err) {
       /* 隐私模式下忽略 */
     }
+  }
+  document.addEventListener('click', (e) => {
+    const set = e.target.closest('[data-theme-set]')
+    if (set) setTheme(set.dataset.themeSet)
+    if (e.target.closest('[data-theme-toggle]')) setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark')
   })
+
+  /* ───────── 顶栏：有横幅时滚过横幅顶部后变成悬浮条 ───────── */
+  const topbar = $('[data-topbar]')
+  if (topbar && document.body.classList.contains('has-banner')) {
+    const onScroll = () => topbar.classList.toggle('scrolled', scrollY > 120)
+    addEventListener('scroll', onScroll, { passive: true })
+    onScroll()
+  }
+
+  /* ───────── 横幅标语逐字打出 ───────── */
+  const motto = $('[data-typing]')
+  if (motto) {
+    const text = motto.dataset.typing
+    if (reduceMotion) {
+      motto.textContent = text
+    } else {
+      let i = 0
+      const cur = '<span class="cur"></span>'
+      const type = () => {
+        motto.innerHTML = ''
+        motto.append(text.slice(0, i))
+        motto.insertAdjacentHTML('beforeend', cur)
+        if (i++ < text.length) setTimeout(type, 150)
+      }
+      type()
+    }
+  }
+
+  /* ───────── 头像菜单 ───────── */
+  const userMenu = $('[data-menu]')
+  if (userMenu) {
+    const btn = $('[data-menu-toggle]', userMenu)
+    const close = () => {
+      userMenu.classList.remove('open')
+      btn.setAttribute('aria-expanded', 'false')
+    }
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation()
+      const open = userMenu.classList.toggle('open')
+      btn.setAttribute('aria-expanded', String(open))
+    })
+    document.addEventListener('click', (e) => !userMenu.contains(e.target) && close())
+    document.addEventListener('keydown', (e) => e.key === 'Escape' && close())
+  }
 
   /* ───────── 导航：移动端菜单、站点下拉 ───────── */
   const nav = $('#site-nav')
@@ -49,7 +96,7 @@
     }
     // Ctrl / ⌘ + K 聚焦搜索
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-      const input = $('.search input')
+      const input = $('.top-search input')
       if (input && input.offsetParent) {
         e.preventDefault()
         input.focus()

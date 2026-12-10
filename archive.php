@@ -8,8 +8,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 get_header();
 ?>
 <main id="main" class="wrap">
-	<header class="page-head card">
-		<div class="crumbs"><a href="<?php echo esc_url( home_url( '/' ) ); ?>">~</a><i>/</i><span><?php
+	<header class="page-head">
+		<div class="crumbs"><a href="<?php echo esc_url( home_url( '/' ) ); ?>">首页</a><i>/</i><span><?php
 		if ( is_category() ) {
 			echo 'category';
 		} elseif ( is_tag() ) {

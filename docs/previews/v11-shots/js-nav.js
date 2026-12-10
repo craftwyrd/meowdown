@@ -1,0 +1,1 @@
+document.querySelector('[data-nav-toggle]').click(); 'nav:' + document.getElementById('site-nav').classList.contains('open')

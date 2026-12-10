@@ -14,16 +14,17 @@ function meowdown_defaults() {
 	return array(
 		// 外观
 		'color_scheme'   => 'auto',
-		'brand_suffix'   => '~/blog',
+		'brand_suffix'   => '',
 		'since'          => '',
-		// 首页欢迎区
-		'hero_enable'    => true,
-		'hero_prompt'    => '~ $ whoami',
-		'hero_title'     => "你好，这里是{name}\n一个开发者的技术笔记",
-		'hero_desc'      => '记录开发中的踩坑与实践，偶尔写点生活碎碎念。',
-		'hero_btn_text'  => '阅读最新文章 →',
-		'hero_btn2_text' => '',
-		'hero_btn2_url'  => '',
+		'side_deco'      => true,
+		// 首页横幅
+		'banner_enable'  => true,
+		'banner_image'   => '',
+		'banner_zoom'    => 100,
+		'banner_pos_x'   => 50,
+		'banner_pos_y'   => 50,
+		'banner_title'   => '',
+		'banner_motto'   => '写代码，也写生活。',
 		// 博主信息
 		'profile_avatar' => '',
 		'profile_name'   => '',
@@ -38,6 +39,7 @@ function meowdown_defaults() {
 		'side_profile'   => true,
 		'side_sites'     => true,
 		'side_tags'      => true,
+		'side_hot'       => true,
 		'side_archive'   => true,
 		// 站点跳板
 		'portal_inline'  => 1,
@@ -65,6 +67,7 @@ function meowdown_defaults() {
 		'login_style'    => true,
 		'login_bg'       => '',
 		'admin_scheme'   => true,
+		'hide_admin_bar' => true,
 	);
 }
 
@@ -86,7 +89,7 @@ add_action( 'customize_register', function ( WP_Customize_Manager $wp ) {
 
 	$sections = array(
 		'meowdown_look'    => '外观',
-		'meowdown_hero'    => '首页欢迎区',
+		'meowdown_hero'    => '首页横幅',
 		'meowdown_profile' => '博主信息与社交',
 		'meowdown_side'    => '侧栏与站点跳板',
 		'meowdown_post'    => '文章与评论',
@@ -134,17 +137,21 @@ add_action( 'customize_register', function ( WP_Customize_Manager $wp ) {
 		'choices'     => array( 'auto' => '跟随系统', 'light' => '浅色', 'dark' => '暗色' ),
 		'description' => '访客手动切换后会记住自己的选择',
 	) );
-	$add( 'brand_suffix', 'meowdown_look', '站点名后的小字', 'text', array( 'description' => '如 ~/blog，留空不显示' ) );
+	$add( 'brand_suffix', 'meowdown_look', '站点名后的小字', 'text', array( 'description' => '留空不显示' ) );
 	$add( 'since', 'meowdown_look', '建站日期', 'date', array( 'description' => '用于计算「运行天数」，格式 2024-01-01' ) );
+	$add( 'side_deco', 'meowdown_look', '宽屏时页面两侧显示描边小圆点', 'checkbox' );
 
-	// 欢迎区
-	$add( 'hero_enable', 'meowdown_hero', '显示首页欢迎区', 'checkbox' );
-	$add( 'hero_prompt', 'meowdown_hero', '终端提示行' );
-	$add( 'hero_title', 'meowdown_hero', '标题', 'textarea', array( 'description' => '换行即换行；{name} 会替换为渐变色的站点名' ) );
-	$add( 'hero_desc', 'meowdown_hero', '简介', 'textarea' );
-	$add( 'hero_btn_text', 'meowdown_hero', '主按钮文字（跳到最新文章）' );
-	$add( 'hero_btn2_text', 'meowdown_hero', '次按钮文字', 'text', array( 'description' => '如「去直播间」，留空不显示' ) );
-	$add( 'hero_btn2_url', 'meowdown_hero', '次按钮链接', 'url' );
+	// 横幅
+	$add( 'banner_enable', 'meowdown_hero', '首页显示大图横幅', 'checkbox', array( 'description' => '只在首页第一页显示；关闭后顶栏改为普通白色导航条' ) );
+	$add( 'banner_image', 'meowdown_hero', '横幅图片', 'image', array( 'description' => '建议横图，宽 1920 以上；留空用柔和渐变' ) );
+	$add( 'banner_zoom', 'meowdown_hero', '图片缩放（%）', 'number', array(
+		'description' => '100 = 刚好铺满。图片边上有黑边或水印时调大（如 150），再用下面的位置把要裁掉的部分挪出画面',
+		'input_attrs' => array( 'min' => 100, 'max' => 300, 'step' => 2 ),
+	) );
+	$add( 'banner_pos_x', 'meowdown_hero', '水平位置（%）', 'number', array( 'description' => '0 = 靠左，50 = 居中，100 = 靠右', 'input_attrs' => array( 'min' => 0, 'max' => 100 ) ) );
+	$add( 'banner_pos_y', 'meowdown_hero', '垂直位置（%）', 'number', array( 'description' => '0 = 靠上，50 = 居中，100 = 靠下', 'input_attrs' => array( 'min' => 0, 'max' => 100 ) ) );
+	$add( 'banner_title', 'meowdown_hero', '横幅标题', 'text', array( 'description' => '留空使用站点标题' ) );
+	$add( 'banner_motto', 'meowdown_hero', '横幅标语', 'text', array( 'description' => '标题下方逐字打出的一句话，留空不显示' ) );
 
 	// 博主
 	$add( 'profile_avatar', 'meowdown_profile', '头像', 'image' );
@@ -161,6 +168,7 @@ add_action( 'customize_register', function ( WP_Customize_Manager $wp ) {
 	$add( 'side_profile', 'meowdown_side', '显示博主卡片', 'checkbox' );
 	$add( 'side_sites', 'meowdown_side', '显示「我的站点」（来自「站点跳板」菜单）', 'checkbox' );
 	$add( 'side_tags', 'meowdown_side', '显示标签', 'checkbox' );
+	$add( 'side_hot', 'meowdown_side', '显示热门文章（按阅读数）', 'checkbox' );
 	$add( 'side_archive', 'meowdown_side', '显示归档', 'checkbox' );
 	$add( 'portal_inline', 'meowdown_side', '顶栏直接显示几个站点', 'number', array(
 		'description' => '「站点跳板」菜单的前 N 项直接显示在顶栏，其余收进「站点」下拉。菜单项的「CSS 类」可填 icon-video / icon-tool / icon-pulse / icon-book / icon-image / icon-code / icon-music 选择图标，「描述」会显示为副标题。',
@@ -200,6 +208,7 @@ add_action( 'customize_register', function ( WP_Customize_Manager $wp ) {
 	// 后台与登录
 	$add( 'login_style', 'meowdown_admin', '登录页使用主题样式', 'checkbox', array( 'description' => 'Logo 依次取：站点 Logo → 博主头像 → 站点图标 → 内置爱心' ) );
 	$add( 'login_bg', 'meowdown_admin', '登录页背景图', 'image', array( 'description' => '留空为主题的点阵底纹' ) );
+	$add( 'hide_admin_bar', 'meowdown_admin', '前台不显示 WordPress 管理工具栏', 'checkbox', array( 'description' => '登录后改为顶栏右侧的头像菜单（写文章、编辑本页、评论、后台等）' ) );
 	$add( 'admin_scheme', 'meowdown_admin', '后台默认使用 Meowdown 配色', 'checkbox', array( 'description' => '对没有自己改过配色的用户生效；每个人也可以在「个人资料 → 管理界面配色方案」里单独选择' ) );
 } );
 

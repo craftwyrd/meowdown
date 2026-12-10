@@ -10,7 +10,7 @@ the_post();
 ?>
 <main id="main" class="wrap">
 	<header class="article-head">
-		<div class="crumbs"><a href="<?php echo esc_url( home_url( '/' ) ); ?>">~</a><i>/</i><span><?php echo esc_html( urldecode( get_post_field( 'post_name' ) ) ); ?></span></div>
+		<div class="crumbs"><a href="<?php echo esc_url( home_url( '/' ) ); ?>">首页</a><i>/</i><span><?php the_title(); ?></span></div>
 		<h1><?php the_title(); ?></h1>
 	</header>
 	<div class="layout layout-article">

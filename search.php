@@ -8,8 +8,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 get_header();
 ?>
 <main id="main" class="wrap">
-	<header class="page-head card">
-		<div class="crumbs"><a href="<?php echo esc_url( home_url( '/' ) ); ?>">~</a><i>/</i><span>search</span></div>
+	<header class="page-head">
+		<div class="crumbs"><a href="<?php echo esc_url( home_url( '/' ) ); ?>">首页</a><i>/</i><span>search</span></div>
 		<h1>搜索：<?php echo esc_html( get_search_query() ); ?></h1>
 		<span class="page-count mono"><?php echo (int) $wp_query->found_posts; ?> 个结果</span>
 	</header>

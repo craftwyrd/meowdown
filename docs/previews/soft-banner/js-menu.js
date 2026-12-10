@@ -1,0 +1,1 @@
+document.getElementById('me').classList.add('open'); 'ok'

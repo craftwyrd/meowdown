@@ -1,0 +1,22 @@
+{
+  "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+  "landingPage": "/",
+  "preferredVersions": {
+    "php": "8.2",
+    "wp": "7.2"
+  },
+  "steps": [
+    {
+      "step": "activateTheme",
+      "themeFolderName": "meowdown"
+    },
+    {
+      "step": "runPHP",
+      "code": "<?php require '/wordpress/wp-content/themes/meowdown/docs/previews/playground/demo-post.php';"
+    },
+    {
+      "step": "runPHP",
+      "code": "<?php require '/wordpress/wp-content/themes/meowdown/docs/previews/playground/demo-v11.php';"
+    }
+  ]
+}

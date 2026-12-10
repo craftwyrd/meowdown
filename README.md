@@ -1,6 +1,6 @@
 # Meowdown
 
-柔和技术风的 WordPress 个人博客主题：暖灰白底 + 玫瑰粉点缀，支持暗色模式。
+二次元风格的 WordPress 个人博客主题（参照 lolimeow）：首页大图横幅 + 波浪、描边胶囊与硬投影、彩虹渐变字，支持暗色模式。
 
 ![预览](screenshot.png)
 
@@ -8,6 +8,8 @@
 
 - 不依赖任何第三方 CDN；默认头像为昵称首字母，不请求 Gravatar（可在设置里开启并指定镜像）
 - 去掉了 WordPress 自带的 emoji CDN 脚本
+- 首页大图横幅：自定义里上传图片，可调缩放和对齐位置（图片带黑边、水印时放大后挪出画面）
+- 前台默认不显示 WordPress 管理工具栏，登录后用顶栏右侧的头像菜单（写文章、编辑本页、评论、后台）
 - 文章封面：特色图片 → 正文第一张图 → 自动生成的标题封面（渐变底色 + 标题 + 标签）
 - 文章目录、阅读进度、标题锚点
 - 代码块：语言标签、文件名、行号、指定行高亮、复制、长代码折叠、内置轻量语法高亮
@@ -133,7 +135,7 @@ Markdown 里的 ```` ```js ```` 会生成 `language-js` 类名，主题据此显
 functions.php          入口
 inc/                   setup / customizer / content / markdown / comments / menus / stats / icons / template-tags
 inc/admin/             登录页、后台配色与仪表盘
-template-parts/        卡片、欢迎区、博主卡片、空状态
+template-parts/        文章卡片、博主卡片、空状态
 page-templates/        归档、友链
 assets/css/main.css    前台样式（CSS 变量控制明暗主题）
 assets/css/prose.css   正文排版；content.css 正文组件（提示块、代码块外框、卡片等），前台和编辑器预览共用
